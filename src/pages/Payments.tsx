@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useForm } from "react-hook-form";
 import DashboardLayout from '../components/layout/DashboardLayout';
@@ -95,231 +96,230 @@ const Payments = () => {
                     <ArrowUp className="h-4 w-4" /> Withdrawal
                   </TabsTrigger>
                 </TabsList>
-              </Tabs>
-            </CardHeader>
-            <CardContent>
-              <TabsContent value="deposit" className="space-y-4">
-                <div className="space-y-4">
-                  <h3 className="text-lg font-medium">Select Payment Method</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {paymentMethods.map((method) => (
-                      <div 
-                        key={method.id}
-                        className={`border rounded-lg p-4 cursor-pointer transition-colors ${
-                          selectedMethod === method.id 
-                            ? 'border-forex-primary bg-forex-primary/5' 
-                            : 'border-gray-200 hover:border-forex-primary'
-                        }`}
-                        onClick={() => setSelectedMethod(method.id)}
-                      >
-                        <div className="flex flex-col items-center text-center gap-2">
-                          <div className="w-12 h-12 bg-forex-primary/10 rounded-full flex items-center justify-center">
-                            <method.icon className="h-6 w-6 text-forex-primary" />
+              
+                <TabsContent value="deposit" className="space-y-4">
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium">Select Payment Method</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {paymentMethods.map((method) => (
+                        <div 
+                          key={method.id}
+                          className={`border rounded-lg p-4 cursor-pointer transition-colors ${
+                            selectedMethod === method.id 
+                              ? 'border-forex-primary bg-forex-primary/5' 
+                              : 'border-gray-200 hover:border-forex-primary'
+                          }`}
+                          onClick={() => setSelectedMethod(method.id)}
+                        >
+                          <div className="flex flex-col items-center text-center gap-2">
+                            <div className="w-12 h-12 bg-forex-primary/10 rounded-full flex items-center justify-center">
+                              <method.icon className="h-6 w-6 text-forex-primary" />
+                            </div>
+                            <h4 className="font-medium">{method.name}</h4>
+                            <p className="text-sm text-gray-500">{method.description}</p>
                           </div>
-                          <h4 className="font-medium">{method.name}</h4>
-                          <p className="text-sm text-gray-500">{method.description}</p>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                {selectedMethod && (
-                  <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-6">
+                  {selectedMethod && (
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-6">
+                      <div className="space-y-2">
+                        <Label htmlFor="amount">Amount (USD)</Label>
+                        <Input 
+                          id="amount" 
+                          type="number" 
+                          placeholder="Enter amount" 
+                          {...register('amount', { 
+                            required: 'Amount is required',
+                            min: { value: 100, message: 'Minimum deposit is $100' },
+                            max: { value: 50000, message: 'Maximum deposit is $50,000' }
+                          })}
+                        />
+                        {errors.amount && (
+                          <p className="text-sm font-medium text-destructive">{errors.amount.message as string}</p>
+                        )}
+                      </div>
+
+                      {selectedMethod === 'credit-card' && (
+                        <>
+                          <div className="space-y-2">
+                            <Label htmlFor="cardNumber">Card Number</Label>
+                            <Input 
+                              id="cardNumber" 
+                              placeholder="1234 5678 9012 3456" 
+                              {...register('cardNumber', { 
+                                required: 'Card number is required',
+                                pattern: { 
+                                  value: /^\d{16}$/, 
+                                  message: 'Please enter a valid 16-digit card number' 
+                                }
+                              })}
+                            />
+                            {errors.cardNumber && (
+                              <p className="text-sm font-medium text-destructive">{errors.cardNumber.message as string}</p>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label htmlFor="expiryDate">Expiry Date</Label>
+                              <Input 
+                                id="expiryDate" 
+                                placeholder="MM/YY" 
+                                {...register('expiryDate', { 
+                                  required: 'Expiry date is required',
+                                  pattern: { 
+                                    value: /^(0[1-9]|1[0-2])\/([0-9]{2})$/, 
+                                    message: 'Please use MM/YY format' 
+                                  }
+                                })}
+                              />
+                              {errors.expiryDate && (
+                                <p className="text-sm font-medium text-destructive">{errors.expiryDate.message as string}</p>
+                              )}
+                            </div>
+                            <div className="space-y-2">
+                              <Label htmlFor="cvv">CVV</Label>
+                              <Input 
+                                id="cvv" 
+                                placeholder="123" 
+                                {...register('cvv', { 
+                                  required: 'CVV is required',
+                                  pattern: { 
+                                    value: /^[0-9]{3,4}$/, 
+                                    message: 'Please enter a valid CVV' 
+                                  }
+                                })}
+                              />
+                              {errors.cvv && (
+                                <p className="text-sm font-medium text-destructive">{errors.cvv.message as string}</p>
+                              )}
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {selectedMethod === 'bank-transfer' && (
+                        <div className="p-4 border rounded-md bg-blue-50">
+                          <h4 className="font-medium text-blue-700 mb-2">Bank Account Details</h4>
+                          <p className="text-sm mb-2">Please make a transfer to the following account:</p>
+                          <div className="space-y-1 text-sm">
+                            <p><span className="font-medium">Bank Name:</span> International Trading Bank</p>
+                            <p><span className="font-medium">Account Name:</span> ForexCRM Trading Ltd</p>
+                            <p><span className="font-medium">Account Number:</span> 1234567890</p>
+                            <p><span className="font-medium">SWIFT Code:</span> INTRCRMXXX</p>
+                            <p><span className="font-medium">Reference:</span> Your account ID: MT4-10053247</p>
+                          </div>
+                        </div>
+                      )}
+
+                      {selectedMethod === 'e-wallet' && (
+                        <div className="space-y-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="walletType">E-Wallet Type</Label>
+                            <select 
+                              id="walletType" 
+                              className="w-full h-10 pl-3 pr-10 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-forex-primary focus:border-transparent"
+                              {...register('walletType', { required: 'Please select an e-wallet type' })}
+                            >
+                              <option value="">Select E-Wallet</option>
+                              <option value="paypal">PayPal</option>
+                              <option value="skrill">Skrill</option>
+                              <option value="neteller">Neteller</option>
+                            </select>
+                            {errors.walletType && (
+                              <p className="text-sm font-medium text-destructive">{errors.walletType.message as string}</p>
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="walletEmail">E-Wallet Email</Label>
+                            <Input 
+                              id="walletEmail" 
+                              type="email"
+                              placeholder="your-email@example.com" 
+                              {...register('walletEmail', { 
+                                required: 'Email is required',
+                                pattern: { 
+                                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, 
+                                  message: 'Please enter a valid email address' 
+                                }
+                              })}
+                            />
+                            {errors.walletEmail && (
+                              <p className="text-sm font-medium text-destructive">{errors.walletEmail.message as string}</p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      <Button type="submit" className="w-full">Deposit Funds</Button>
+                    </form>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="withdrawal" className="space-y-4">
+                  <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="amount">Amount (USD)</Label>
+                      <Label htmlFor="withdrawAmount">Amount (USD)</Label>
                       <Input 
-                        id="amount" 
+                        id="withdrawAmount" 
                         type="number" 
                         placeholder="Enter amount" 
-                        {...register('amount', { 
+                        {...register('withdrawAmount', { 
                           required: 'Amount is required',
-                          min: { value: 100, message: 'Minimum deposit is $100' },
-                          max: { value: 50000, message: 'Maximum deposit is $50,000' }
+                          min: { value: 100, message: 'Minimum withdrawal is $100' },
+                          max: { value: 10000, message: 'Maximum withdrawal is $10,000' }
                         })}
                       />
-                      {errors.amount && (
-                        <p className="text-sm font-medium text-destructive">{errors.amount.message as string}</p>
+                      {errors.withdrawAmount && (
+                        <p className="text-sm font-medium text-destructive">{errors.withdrawAmount.message as string}</p>
                       )}
                     </div>
 
-                    {selectedMethod === 'credit-card' && (
-                      <>
-                        <div className="space-y-2">
-                          <Label htmlFor="cardNumber">Card Number</Label>
-                          <Input 
-                            id="cardNumber" 
-                            placeholder="1234 5678 9012 3456" 
-                            {...register('cardNumber', { 
-                              required: 'Card number is required',
-                              pattern: { 
-                                value: /^\d{16}$/, 
-                                message: 'Please enter a valid 16-digit card number' 
-                              }
-                            })}
-                          />
-                          {errors.cardNumber && (
-                            <p className="text-sm font-medium text-destructive">{errors.cardNumber.message as string}</p>
-                          )}
-                        </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="withdrawMethod">Withdrawal Method</Label>
+                      <select 
+                        id="withdrawMethod" 
+                        className="w-full h-10 pl-3 pr-10 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-forex-primary focus:border-transparent"
+                        {...register('withdrawMethod', { required: 'Please select a withdrawal method' })}
+                      >
+                        <option value="">Select Method</option>
+                        <option value="bank">Bank Transfer</option>
+                        <option value="credit-card">Credit Card</option>
+                        <option value="e-wallet">E-Wallet</option>
+                      </select>
+                      {errors.withdrawMethod && (
+                        <p className="text-sm font-medium text-destructive">{errors.withdrawMethod.message as string}</p>
+                      )}
+                    </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                            <Label htmlFor="expiryDate">Expiry Date</Label>
-                            <Input 
-                              id="expiryDate" 
-                              placeholder="MM/YY" 
-                              {...register('expiryDate', { 
-                                required: 'Expiry date is required',
-                                pattern: { 
-                                  value: /^(0[1-9]|1[0-2])\/([0-9]{2})$/, 
-                                  message: 'Please use MM/YY format' 
-                                }
-                              })}
-                            />
-                            {errors.expiryDate && (
-                              <p className="text-sm font-medium text-destructive">{errors.expiryDate.message as string}</p>
-                            )}
-                          </div>
-                          <div className="space-y-2">
-                            <Label htmlFor="cvv">CVV</Label>
-                            <Input 
-                              id="cvv" 
-                              placeholder="123" 
-                              {...register('cvv', { 
-                                required: 'CVV is required',
-                                pattern: { 
-                                  value: /^[0-9]{3,4}$/, 
-                                  message: 'Please enter a valid CVV' 
-                                }
-                              })}
-                            />
-                            {errors.cvv && (
-                              <p className="text-sm font-medium text-destructive">{errors.cvv.message as string}</p>
-                            )}
-                          </div>
-                        </div>
-                      </>
-                    )}
+                    <div className="space-y-2">
+                      <Label htmlFor="accountDetails">Account Details</Label>
+                      <Input 
+                        id="accountDetails" 
+                        placeholder="Enter bank account/card/wallet details" 
+                        {...register('accountDetails', { 
+                          required: 'Account details are required'
+                        })}
+                      />
+                      {errors.accountDetails && (
+                        <p className="text-sm font-medium text-destructive">{errors.accountDetails.message as string}</p>
+                      )}
+                    </div>
 
-                    {selectedMethod === 'bank-transfer' && (
-                      <div className="p-4 border rounded-md bg-blue-50">
-                        <h4 className="font-medium text-blue-700 mb-2">Bank Account Details</h4>
-                        <p className="text-sm mb-2">Please make a transfer to the following account:</p>
-                        <div className="space-y-1 text-sm">
-                          <p><span className="font-medium">Bank Name:</span> International Trading Bank</p>
-                          <p><span className="font-medium">Account Name:</span> ForexCRM Trading Ltd</p>
-                          <p><span className="font-medium">Account Number:</span> 1234567890</p>
-                          <p><span className="font-medium">SWIFT Code:</span> INTRCRMXXX</p>
-                          <p><span className="font-medium">Reference:</span> Your account ID: MT4-10053247</p>
-                        </div>
-                      </div>
-                    )}
+                    <div className="p-4 border rounded-md bg-yellow-50 text-sm">
+                      <AlertCircle className="h-4 w-4 text-yellow-500 inline mr-2" />
+                      <span className="text-yellow-700">
+                        Withdrawals typically take 1-3 business days to process. Ensure all your trading positions are properly managed before withdrawal.
+                      </span>
+                    </div>
 
-                    {selectedMethod === 'e-wallet' && (
-                      <div className="space-y-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="walletType">E-Wallet Type</Label>
-                          <select 
-                            id="walletType" 
-                            className="w-full h-10 pl-3 pr-10 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-forex-primary focus:border-transparent"
-                            {...register('walletType', { required: 'Please select an e-wallet type' })}
-                          >
-                            <option value="">Select E-Wallet</option>
-                            <option value="paypal">PayPal</option>
-                            <option value="skrill">Skrill</option>
-                            <option value="neteller">Neteller</option>
-                          </select>
-                          {errors.walletType && (
-                            <p className="text-sm font-medium text-destructive">{errors.walletType.message as string}</p>
-                          )}
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="walletEmail">E-Wallet Email</Label>
-                          <Input 
-                            id="walletEmail" 
-                            type="email"
-                            placeholder="your-email@example.com" 
-                            {...register('walletEmail', { 
-                              required: 'Email is required',
-                              pattern: { 
-                                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, 
-                                message: 'Please enter a valid email address' 
-                              }
-                            })}
-                          />
-                          {errors.walletEmail && (
-                            <p className="text-sm font-medium text-destructive">{errors.walletEmail.message as string}</p>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    <Button type="submit" className="w-full">Deposit Funds</Button>
+                    <Button type="submit" className="w-full">Request Withdrawal</Button>
                   </form>
-                )}
-              </TabsContent>
-
-              <TabsContent value="withdrawal" className="space-y-4">
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="withdrawAmount">Amount (USD)</Label>
-                    <Input 
-                      id="withdrawAmount" 
-                      type="number" 
-                      placeholder="Enter amount" 
-                      {...register('withdrawAmount', { 
-                        required: 'Amount is required',
-                        min: { value: 100, message: 'Minimum withdrawal is $100' },
-                        max: { value: 10000, message: 'Maximum withdrawal is $10,000' }
-                      })}
-                    />
-                    {errors.withdrawAmount && (
-                      <p className="text-sm font-medium text-destructive">{errors.withdrawAmount.message as string}</p>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="withdrawMethod">Withdrawal Method</Label>
-                    <select 
-                      id="withdrawMethod" 
-                      className="w-full h-10 pl-3 pr-10 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-forex-primary focus:border-transparent"
-                      {...register('withdrawMethod', { required: 'Please select a withdrawal method' })}
-                    >
-                      <option value="">Select Method</option>
-                      <option value="bank">Bank Transfer</option>
-                      <option value="credit-card">Credit Card</option>
-                      <option value="e-wallet">E-Wallet</option>
-                    </select>
-                    {errors.withdrawMethod && (
-                      <p className="text-sm font-medium text-destructive">{errors.withdrawMethod.message as string}</p>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="accountDetails">Account Details</Label>
-                    <Input 
-                      id="accountDetails" 
-                      placeholder="Enter bank account/card/wallet details" 
-                      {...register('accountDetails', { 
-                        required: 'Account details are required'
-                      })}
-                    />
-                    {errors.accountDetails && (
-                      <p className="text-sm font-medium text-destructive">{errors.accountDetails.message as string}</p>
-                    )}
-                  </div>
-
-                  <div className="p-4 border rounded-md bg-yellow-50 text-sm">
-                    <AlertCircle className="h-4 w-4 text-yellow-500 inline mr-2" />
-                    <span className="text-yellow-700">
-                      Withdrawals typically take 1-3 business days to process. Ensure all your trading positions are properly managed before withdrawal.
-                    </span>
-                  </div>
-
-                  <Button type="submit" className="w-full">Request Withdrawal</Button>
-                </form>
-              </TabsContent>
+                </TabsContent>
+              </Tabs>
             </CardContent>
           </Card>
         </div>
