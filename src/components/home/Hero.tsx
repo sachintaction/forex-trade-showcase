@@ -1,6 +1,7 @@
 
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
 const Hero = () => {
   return (
@@ -21,6 +22,12 @@ const Hero = () => {
               <Link to="#" className="bg-white bg-opacity-20 hover:bg-opacity-30 transition-colors px-6 py-3 rounded-md font-medium inline-flex items-center">
                 Try Demo Account
                 <ArrowRight className="ml-2 h-5 w-5" />
+              </Link>
+              {/* Admin Terminal Access Button */}
+              <Link to="/admin" className="ml-4">
+                <Button variant="outline">
+                  <Shield className="mr-2 h-4 w-4" /> Admin Portal
+                </Button>
               </Link>
             </div>
           </div>
@@ -79,3 +86,4 @@ const Hero = () => {
 };
 
 export default Hero;
+
