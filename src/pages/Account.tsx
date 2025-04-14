@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import DashboardLayout from '../components/layout/DashboardLayout';
 import { Button } from "@/components/ui/button";
@@ -7,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from '@/components/ui/separator';
-import { User, Mail, Phone, MapPin, Shield, Key } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Shield, Key, FileText } from 'lucide-react';
 
 const Account = () => {
   const [personalInfo, setPersonalInfo] = useState({
