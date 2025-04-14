@@ -6,6 +6,8 @@ import AdminSidebar from '../components/admin/AdminSidebar';
 import ClientsTable from '../components/admin/ClientsTable';
 import ClientDetails from '../components/admin/ClientDetails';
 import AdminDashboard from '../components/admin/AdminDashboard';
+import TransactionsPage from '../components/admin/TransactionsPage';
+import AdminSettingsPage from '../components/admin/AdminSettingsPage';
 
 type AdminView = 'dashboard' | 'clients' | 'transactions' | 'settings';
 
@@ -48,19 +50,9 @@ const AdminTerminal = () => {
             />
           )}
           
-          {currentView === 'transactions' && (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h2 className="text-2xl font-bold mb-6">Transactions</h2>
-              <p className="text-gray-500 dark:text-gray-400">Transaction management coming soon...</p>
-            </div>
-          )}
+          {currentView === 'transactions' && <TransactionsPage />}
           
-          {currentView === 'settings' && (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h2 className="text-2xl font-bold mb-6">Admin Settings</h2>
-              <p className="text-gray-500 dark:text-gray-400">Settings management coming soon...</p>
-            </div>
-          )}
+          {currentView === 'settings' && <AdminSettingsPage />}
         </main>
       </div>
     </div>
