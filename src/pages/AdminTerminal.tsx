@@ -8,20 +8,28 @@ import ClientDetails from '../components/admin/ClientDetails';
 import AdminDashboard from '../components/admin/AdminDashboard';
 import TransactionsPage from '../components/admin/TransactionsPage';
 import AdminSettingsPage from '../components/admin/AdminSettingsPage';
+import BrokerManagementPage from '../components/admin/BrokerManagementPage';
+import BrokerDetails from '../components/admin/BrokerDetails';
 
-type AdminView = 'dashboard' | 'clients' | 'transactions' | 'settings';
+type AdminView = 'dashboard' | 'clients' | 'transactions' | 'settings' | 'brokers';
 
 const AdminTerminal = () => {
   const [currentView, setCurrentView] = useState<AdminView>('dashboard');
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [selectedBrokerId, setSelectedBrokerId] = useState<string | null>(null);
 
   const handleViewChange = (view: AdminView) => {
     setCurrentView(view);
     setSelectedClientId(null);
+    setSelectedBrokerId(null);
   };
 
   const handleClientSelect = (clientId: string) => {
     setSelectedClientId(clientId);
+  };
+
+  const handleBrokerSelect = (brokerId: string) => {
+    setSelectedBrokerId(brokerId);
   };
 
   return (
@@ -47,6 +55,17 @@ const AdminTerminal = () => {
             <ClientDetails 
               clientId={selectedClientId} 
               onBack={() => setSelectedClientId(null)}
+            />
+          )}
+          
+          {currentView === 'brokers' && !selectedBrokerId && (
+            <BrokerManagementPage onBrokerSelect={handleBrokerSelect} />
+          )}
+          
+          {currentView === 'brokers' && selectedBrokerId && (
+            <BrokerDetails 
+              brokerId={selectedBrokerId} 
+              onBack={() => setSelectedBrokerId(null)}
             />
           )}
           

@@ -1,84 +1,64 @@
 
 import { Link } from 'react-router-dom';
 import { 
-  LayoutDashboard, 
+  BarChart, 
   Users, 
   CreditCard, 
-  Settings,
-  ChevronRight,
-  LogOut
+  Settings, 
+  LogOut,
+  Building,
 } from 'lucide-react';
 
+type AdminView = 'dashboard' | 'clients' | 'transactions' | 'settings' | 'brokers';
+
 interface AdminSidebarProps {
-  currentView: 'dashboard' | 'clients' | 'transactions' | 'settings';
-  onViewChange: (view: 'dashboard' | 'clients' | 'transactions' | 'settings') => void;
+  currentView: AdminView;
+  onViewChange: (view: AdminView) => void;
 }
 
 const AdminSidebar = ({ currentView, onViewChange }: AdminSidebarProps) => {
-  const menuItems = [
-    { 
-      id: 'dashboard', 
-      label: 'Dashboard', 
-      icon: LayoutDashboard,
-      onClick: () => onViewChange('dashboard')
-    },
-    { 
-      id: 'clients', 
-      label: 'Clients', 
-      icon: Users,
-      onClick: () => onViewChange('clients')
-    },
-    { 
-      id: 'transactions', 
-      label: 'Transactions', 
-      icon: CreditCard,
-      onClick: () => onViewChange('transactions')
-    },
-    { 
-      id: 'settings', 
-      label: 'Settings', 
-      icon: Settings,
-      onClick: () => onViewChange('settings')
-    }
+  const navigationItems = [
+    { name: 'Dashboard', view: 'dashboard' as AdminView, icon: BarChart },
+    { name: 'Clients', view: 'clients' as AdminView, icon: Users },
+    { name: 'Brokers', view: 'brokers' as AdminView, icon: Building },
+    { name: 'Transactions', view: 'transactions' as AdminView, icon: CreditCard },
+    { name: 'Settings', view: 'settings' as AdminView, icon: Settings },
   ];
 
   return (
-    <div className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
-      <div className="p-5 border-b border-gray-200 dark:border-gray-700">
+    <aside className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 hidden md:block">
+      <div className="p-6">
         <Link to="/" className="flex items-center">
-          <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">ForexCRM</span>
+          <span className="text-2xl font-bold text-gray-800 dark:text-white">ForexCRM</span>
         </Link>
-        <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Admin Terminal</div>
       </div>
       
-      <nav className="mt-6 flex-1">
-        <ul>
-          {menuItems.map((item) => (
-            <li key={item.id} className="mb-1 px-3">
-              <button
-                onClick={item.onClick}
-                className={`flex items-center w-full py-3 px-4 rounded-lg text-left transition-colors ${
-                  currentView === item.id
-                    ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/30'
-                }`}
-              >
-                <item.icon size={20} />
-                <span className="ml-3">{item.label}</span>
-                {currentView === item.id && <ChevronRight className="ml-auto h-5 w-5" />}
-              </button>
-            </li>
+      <nav className="mt-6">
+        <div className="px-4 space-y-1">
+          {navigationItems.map((item) => (
+            <button
+              key={item.view}
+              onClick={() => onViewChange(item.view)}
+              className={`w-full flex items-center px-4 py-3 text-sm rounded-lg transition-colors ${
+                currentView === item.view
+                  ? 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white'
+                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white'
+              }`}
+            >
+              <item.icon className="h-5 w-5 mr-3" />
+              {item.name}
+            </button>
           ))}
-        </ul>
+        </div>
       </nav>
       
-      <div className="p-4 border-t border-gray-200 dark:border-gray-700">
-        <button className="flex items-center w-full py-2 px-4 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
-          <LogOut size={18} />
-          <span className="ml-3">Logout</span>
+      <div className="absolute bottom-0 w-64 p-6">
+        <button className="w-full flex items-center px-4 py-2 text-sm text-red-500 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20">
+          <LogOut className="h-5 w-5 mr-3" />
+          Logout
         </button>
       </div>
-    </div>
+    </aside>
   );
 };
 
