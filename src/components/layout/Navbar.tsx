@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, Menu, X, User, BarChart, HelpCircle } from 'lucide-react';
+import { ChevronDown, Menu, X, User, BarChart, Shield } from 'lucide-react';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -105,6 +105,10 @@ const Navbar = () => {
               <User className="mr-1 h-4 w-4" />
               Client Portal
             </Link>
+            <Link to="/admin" className="flex items-center nav-link">
+              <Shield className="mr-1 h-4 w-4" />
+              Admin Portal
+            </Link>
             <Link to="#" className="btn-primary">Open Account</Link>
           </div>
           
@@ -149,6 +153,10 @@ const Navbar = () => {
               <Link to="/dashboard" className="flex items-center py-2">
                 <User className="mr-2 h-4 w-4" />
                 Client Portal
+              </Link>
+              <Link to="/admin" className="flex items-center py-2">
+                <Shield className="mr-2 h-4 w-4" />
+                Admin Portal
               </Link>
               <Link to="#" className="btn-primary block text-center">Open Account</Link>
             </div>
