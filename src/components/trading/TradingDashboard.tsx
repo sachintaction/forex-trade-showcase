@@ -4,7 +4,6 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
-  BarChart2, 
   PanelLeft,
   PanelRight,
   ChevronUp, 
@@ -16,11 +15,13 @@ import MarketWatchList from './MarketWatchList';
 import OrderEntry from './OrderEntry';
 import PositionsTable from './PositionsTable';
 import AccountSummary from './AccountSummary';
+import TradingViewChart from './TradingViewChart';
 import { toast } from 'sonner';
 
 const TradingDashboard = () => {
   const [leftPanelCollapsed, setLeftPanelCollapsed] = useState(false);
   const [rightPanelCollapsed, setRightPanelCollapsed] = useState(false);
+  const [chartInterval, setChartInterval] = useState('15');
   
   const {
     markets,
@@ -115,13 +116,12 @@ const TradingDashboard = () => {
             </div>
           </div>
 
-          {/* Chart area */}
-          <div className="flex-1 bg-muted flex items-center justify-center">
-            <div className="text-center text-muted-foreground">
-              <BarChart2 className="h-16 w-16 mx-auto mb-4 opacity-20" />
-              <p>Chart module would be integrated here</p>
-              <p className="text-sm">Connect to a charting library like TradingView or ChartIQ</p>
-            </div>
+          {/* Chart area - Replace placeholder with TradingView chart */}
+          <div className="flex-1 bg-muted">
+            <TradingViewChart 
+              symbol={activeSymbol.symbol} 
+              interval={chartInterval}
+            />
           </div>
 
           {/* Order entry panel */}
