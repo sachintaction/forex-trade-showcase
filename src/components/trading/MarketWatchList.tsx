@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { 
@@ -35,6 +35,96 @@ const MarketWatchList = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [favorites, setFavorites] = useState<number[]>([]);
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+  const [prevPrices, setPrevPrices] = useState<{[key: number]: {bid: number, ask: number}}>({});
+  const priceFlashTimeouts = useRef<{[key: number]: NodeJS.Timeout}>({});
+  const [priceDiffs, setPriceDiffs] = useState<{[key: number]: {bid: string, ask: string}}>({});
+  
+  // Store previous prices for flash effect
+  useEffect(() => {
+    const newPrevPrices: {[key: number]: {bid: number, ask: number}} = {};
+    const newPriceDiffs: {[key: number]: {bid: string, ask: string}} = {};
+    
+    markets.forEach(market => {
+      if (prevPrices[market.id]) {
+        // Determine if price has changed
+        if (market.bid !== prevPrices[market.id].bid) {
+          newPriceDiffs[market.id] = {
+            ...newPriceDiffs[market.id],
+            bid: market.bid > prevPrices[market.id].bid ? 'up' : 'down'
+          };
+          
+          // Clear any existing timeout for this price
+          if (priceFlashTimeouts.current[market.id]) {
+            clearTimeout(priceFlashTimeouts.current[market.id]);
+          }
+          
+          // Set timeout to clear flash effect
+          priceFlashTimeouts.current[market.id] = setTimeout(() => {
+            setPriceDiffs(prev => {
+              const updated = {...prev};
+              if (updated[market.id]) {
+                delete updated[market.id].bid;
+                if (!updated[market.id].ask) {
+                  delete updated[market.id];
+                }
+              }
+              return updated;
+            });
+          }, 1000);
+        }
+        
+        if (market.ask !== prevPrices[market.id].ask) {
+          newPriceDiffs[market.id] = {
+            ...newPriceDiffs[market.id],
+            ask: market.ask > prevPrices[market.id].ask ? 'up' : 'down'
+          };
+          
+          // Clear any existing timeout
+          if (priceFlashTimeouts.current[market.id + 1000]) { // Use different ID for ask timeouts
+            clearTimeout(priceFlashTimeouts.current[market.id + 1000]);
+          }
+          
+          // Set timeout to clear flash effect
+          priceFlashTimeouts.current[market.id + 1000] = setTimeout(() => {
+            setPriceDiffs(prev => {
+              const updated = {...prev};
+              if (updated[market.id]) {
+                delete updated[market.id].ask;
+                if (!updated[market.id].bid) {
+                  delete updated[market.id];
+                }
+              }
+              return updated;
+            });
+          }, 1000);
+        }
+      }
+      
+      newPrevPrices[market.id] = { bid: market.bid, ask: market.ask };
+    });
+    
+    setPrevPrices(newPrevPrices);
+    
+    // Only update diffs with new values
+    setPriceDiffs(prev => {
+      const updated = {...prev};
+      Object.keys(newPriceDiffs).forEach(id => {
+        const numId = parseInt(id);
+        updated[numId] = {
+          ...updated[numId],
+          ...newPriceDiffs[numId]
+        };
+      });
+      return updated;
+    });
+    
+    // Cleanup timeouts on unmount
+    return () => {
+      Object.values(priceFlashTimeouts.current).forEach(timeout => {
+        clearTimeout(timeout);
+      });
+    };
+  }, [markets]);
   
   const toggleFavorite = (id: number, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -51,6 +141,11 @@ const MarketWatchList = ({
   
   const getChangeColor = (change: number) => {
     return change > 0 ? 'text-green-500' : change < 0 ? 'text-red-500' : 'text-gray-500';
+  };
+  
+  const getPriceFlashClass = (marketId: number, type: 'bid' | 'ask') => {
+    if (!priceDiffs[marketId] || !priceDiffs[marketId][type]) return '';
+    return priceDiffs[marketId][type] === 'up' ? 'bg-green-100 dark:bg-green-900' : 'bg-red-100 dark:bg-red-900';
   };
 
   return (
@@ -114,15 +209,19 @@ const MarketWatchList = ({
                   </Button>
                   {market.symbol}
                 </td>
-                <td className="p-2 text-right">{market.bid.toFixed(4)}</td>
-                <td className="p-2 text-right">{market.ask.toFixed(4)}</td>
+                <td className={`p-2 text-right transition-colors ${getPriceFlashClass(market.id, 'bid')}`}>
+                  {market.bid.toFixed(5)}
+                </td>
+                <td className={`p-2 text-right transition-colors ${getPriceFlashClass(market.id, 'ask')}`}>
+                  {market.ask.toFixed(5)}
+                </td>
                 <td className={`p-2 text-right ${getChangeColor(market.change)}`}>
                   {market.change > 0 ? 
                     <ChevronUp className="h-3 w-3 inline mr-0.5" /> : 
                     market.change < 0 ? 
                       <ChevronDown className="h-3 w-3 inline mr-0.5" /> : null
                   }
-                  {Math.abs(market.change).toFixed(2)}
+                  {Math.abs(market.change).toFixed(3)}
                 </td>
               </tr>
             ))}

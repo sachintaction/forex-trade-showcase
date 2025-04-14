@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { toast } from 'sonner';
 import {
   AlertCircle,
   Info,
@@ -49,6 +50,65 @@ const OrderEntry = ({ market, onPlaceOrder }: OrderEntryProps) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Validate inputs
+    if (orderSize <= 0) {
+      toast.error("Order size must be greater than 0");
+      return;
+    }
+    
+    if (orderType !== 'market' && !orderPrice) {
+      toast.error("Please enter a price for your limit/stop order");
+      return;
+    }
+
+    // For limit orders, validate the price
+    if (orderType === 'limit') {
+      if (orderSide === 'buy' && orderPrice && orderPrice >= market.ask) {
+        toast.error("Buy limit price must be below current market price");
+        return;
+      }
+      if (orderSide === 'sell' && orderPrice && orderPrice <= market.bid) {
+        toast.error("Sell limit price must be above current market price");
+        return;
+      }
+    }
+    
+    // For stop orders, validate the price
+    if (orderType === 'stop') {
+      if (orderSide === 'buy' && orderPrice && orderPrice <= market.ask) {
+        toast.error("Buy stop price must be above current market price");
+        return;
+      }
+      if (orderSide === 'sell' && orderPrice && orderPrice >= market.bid) {
+        toast.error("Sell stop price must be below current market price");
+        return;
+      }
+    }
+    
+    // Validate stop loss
+    if (stopLoss) {
+      if (orderSide === 'buy' && stopLoss >= market.bid) {
+        toast.error("Stop loss must be below current market price for buy orders");
+        return;
+      }
+      if (orderSide === 'sell' && stopLoss <= market.ask) {
+        toast.error("Stop loss must be above current market price for sell orders");
+        return;
+      }
+    }
+    
+    // Validate take profit
+    if (takeProfit) {
+      if (orderSide === 'buy' && takeProfit <= market.bid) {
+        toast.error("Take profit must be above current market price for buy orders");
+        return;
+      }
+      if (orderSide === 'sell' && takeProfit >= market.ask) {
+        toast.error("Take profit must be below current market price for sell orders");
+        return;
+      }
+    }
+    
     const order = {
       symbol: market.symbol,
       type: orderType,
@@ -58,6 +118,33 @@ const OrderEntry = ({ market, onPlaceOrder }: OrderEntryProps) => {
       stopLoss,
       takeProfit,
       expiry
+    };
+    
+    onPlaceOrder(order);
+    
+    // Reset some fields after order is placed
+    if (orderType === 'market') {
+      setStopLoss(null);
+      setTakeProfit(null);
+    } else {
+      setOrderPrice(null);
+      setStopLoss(null);
+      setTakeProfit(null);
+    }
+  };
+
+  // One-click trading handler
+  const handleOneClickOrder = (side: 'buy' | 'sell') => {
+    const price = side === 'buy' ? market.ask : market.bid;
+    
+    const order = {
+      symbol: market.symbol,
+      type: 'market',
+      side,
+      size: orderSize,
+      price,
+      stopLoss: null,
+      takeProfit: null
     };
     
     onPlaceOrder(order);
@@ -271,10 +358,16 @@ const OrderEntry = ({ market, onPlaceOrder }: OrderEntryProps) => {
           </div>
           
           <div className="grid grid-cols-2 gap-4">
-            <Button className="bg-green-500 hover:bg-green-600">
+            <Button 
+              className="bg-green-500 hover:bg-green-600"
+              onClick={() => handleOneClickOrder('buy')}
+            >
               Buy @ {market.ask.toFixed(5)}
             </Button>
-            <Button className="bg-red-500 hover:bg-red-600">
+            <Button 
+              className="bg-red-500 hover:bg-red-600"
+              onClick={() => handleOneClickOrder('sell')}
+            >
               Sell @ {market.bid.toFixed(5)}
             </Button>
           </div>
