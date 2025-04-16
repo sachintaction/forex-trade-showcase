@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -20,7 +20,12 @@ import {
   CheckCircle,
   XCircle,
   Trash2,
-  PlusCircle
+  PlusCircle,
+  Download,
+  Clock,
+  AlertTriangle,
+  CheckCircle2,
+  Eye
 } from "lucide-react";
 import { toast } from 'sonner';
 import {
@@ -36,11 +41,25 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { 
+  Table, 
+  TableBody, 
+  TableCaption, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table";
+import { 
   getBrokerById, 
   updateBrokerStatus, 
+  updateBrokerDetails,
   deleteBroker, 
   addBrokerNote, 
-  BrokerStatus 
+  getBrokerClients,
+  getBrokerTransactions,
+  getBrokerDocuments,
+  BrokerStatus,
+  BrokerDetail
 } from '@/services/brokerService';
 
 interface BrokerDetailsProps {
@@ -52,9 +71,51 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
   const [activeTab, setActiveTab] = useState("overview");
   const [isAddNoteDialogOpen, setIsAddNoteDialogOpen] = useState(false);
   const [newNote, setNewNote] = useState("");
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editedBroker, setEditedBroker] = useState<Partial<BrokerDetail>>({});
+  const [clients, setClients] = useState<any[]>([]);
+  const [transactions, setTransactions] = useState<any[]>([]);
+  const [documents, setDocuments] = useState<any[]>([]);
 
   // Get broker data based on ID
-  const broker = getBrokerById(brokerId);
+  const [broker, setBroker] = useState<BrokerDetail | undefined>(getBrokerById(brokerId));
+
+  useEffect(() => {
+    // Update broker data when brokerId changes
+    setBroker(getBrokerById(brokerId));
+    
+    // Load tab data
+    if (activeTab === "clients") {
+      setClients(getBrokerClients(brokerId));
+    } else if (activeTab === "transactions") {
+      setTransactions(getBrokerTransactions(brokerId));
+    } else if (activeTab === "compliance") {
+      setDocuments(getBrokerDocuments(brokerId));
+    }
+  }, [brokerId, activeTab]);
+
+  // Initialize edit form when dialog is opened
+  useEffect(() => {
+    if (isEditDialogOpen && broker) {
+      setEditedBroker({
+        name: broker.name,
+        licenseNumber: broker.licenseNumber,
+        country: broker.country,
+        address: broker.address,
+        website: broker.website,
+        phone: broker.phone,
+        email: broker.email,
+        primaryContact: broker.primaryContact,
+        contactPosition: broker.contactPosition,
+        contactEmail: broker.contactEmail,
+        contactPhone: broker.contactPhone,
+        complianceOfficer: broker.complianceOfficer,
+        complianceEmail: broker.complianceEmail,
+        regulator: broker.regulator,
+        commissionRate: broker.commissionRate
+      });
+    }
+  }, [isEditDialogOpen, broker]);
 
   if (!broker) {
     return (
@@ -69,9 +130,17 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
     );
   }
 
+  const handleSaveEdit = () => {
+    if (updateBrokerDetails(brokerId, editedBroker)) {
+      setBroker(getBrokerById(brokerId));
+      setIsEditDialogOpen(false);
+    }
+  };
+
   const handleActivate = () => {
     if (updateBrokerStatus(brokerId, 'active')) {
       toast.success(`Broker ${broker.name} has been activated`);
+      setBroker({...broker, status: 'active'});
     } else {
       toast.error("Failed to activate broker");
     }
@@ -80,6 +149,7 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
   const handleSuspend = () => {
     if (updateBrokerStatus(brokerId, 'suspended')) {
       toast.success(`Broker ${broker.name} has been suspended`);
+      setBroker({...broker, status: 'suspended'});
     } else {
       toast.error("Failed to suspend broker");
     }
@@ -102,6 +172,7 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
     
     if (addBrokerNote(brokerId, newNote)) {
       toast.success("Note added successfully");
+      setBroker(getBrokerById(brokerId));
       setIsAddNoteDialogOpen(false);
       setNewNote("");
     } else {
@@ -116,6 +187,24 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
       month: "short",
       day: "numeric"
     });
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch(status) {
+      case "active":
+      case "Verified":
+      case "Completed":
+        return <Badge className="bg-green-500 hover:bg-green-600">{status}</Badge>;
+      case "pending":
+      case "Pending Review":
+      case "Pending":
+        return <Badge className="bg-yellow-500 hover:bg-yellow-600">{status}</Badge>;
+      case "suspended":
+      case "Failed":
+        return <Badge className="bg-red-500 hover:bg-red-600">{status}</Badge>;
+      default:
+        return <Badge>{status}</Badge>;
+    }
   };
 
   return (
@@ -146,10 +235,176 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
         </div>
 
         <div className="flex gap-2">
-          <Button size="sm" variant="outline">
-            <Edit className="mr-2 h-4 w-4" />
-            Edit Details
-          </Button>
+          <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline">
+                <Edit className="mr-2 h-4 w-4" />
+                Edit Details
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Edit Broker Details</DialogTitle>
+                <DialogDescription>
+                  Update information for {broker.name}
+                </DialogDescription>
+              </DialogHeader>
+              
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <h3 className="font-medium">Basic Information</h3>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="name" className="text-right">Name</Label>
+                      <Input 
+                        id="name" 
+                        value={editedBroker.name || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, name: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="licenseNumber" className="text-right">License #</Label>
+                      <Input 
+                        id="licenseNumber" 
+                        value={editedBroker.licenseNumber || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, licenseNumber: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="country" className="text-right">Country</Label>
+                      <Input 
+                        id="country" 
+                        value={editedBroker.country || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, country: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="address" className="text-right">Address</Label>
+                      <Input 
+                        id="address" 
+                        value={editedBroker.address || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, address: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="website" className="text-right">Website</Label>
+                      <Input 
+                        id="website" 
+                        value={editedBroker.website || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, website: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="phone" className="text-right">Phone</Label>
+                      <Input 
+                        id="phone" 
+                        value={editedBroker.phone || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, phone: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="email" className="text-right">Email</Label>
+                      <Input 
+                        id="email" 
+                        value={editedBroker.email || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, email: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="commissionRate" className="text-right">Commission</Label>
+                      <Input 
+                        id="commissionRate" 
+                        value={editedBroker.commissionRate || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, commissionRate: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <h3 className="font-medium">Contact Information</h3>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="primaryContact" className="text-right">Primary Contact</Label>
+                      <Input 
+                        id="primaryContact" 
+                        value={editedBroker.primaryContact || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, primaryContact: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="contactPosition" className="text-right">Position</Label>
+                      <Input 
+                        id="contactPosition" 
+                        value={editedBroker.contactPosition || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, contactPosition: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="contactEmail" className="text-right">Contact Email</Label>
+                      <Input 
+                        id="contactEmail" 
+                        value={editedBroker.contactEmail || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, contactEmail: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="contactPhone" className="text-right">Contact Phone</Label>
+                      <Input 
+                        id="contactPhone" 
+                        value={editedBroker.contactPhone || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, contactPhone: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    
+                    <h3 className="font-medium mt-6">Compliance Information</h3>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="complianceOfficer" className="text-right">Compliance Officer</Label>
+                      <Input 
+                        id="complianceOfficer" 
+                        value={editedBroker.complianceOfficer || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, complianceOfficer: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="complianceEmail" className="text-right">Compliance Email</Label>
+                      <Input 
+                        id="complianceEmail" 
+                        value={editedBroker.complianceEmail || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, complianceEmail: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="regulator" className="text-right">Regulator</Label>
+                      <Input 
+                        id="regulator" 
+                        value={editedBroker.regulator || ''}
+                        onChange={(e) => setEditedBroker({...editedBroker, regulator: e.target.value})}
+                        className="col-span-3" 
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
+                <Button onClick={handleSaveEdit}>Save Changes</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
           
           {broker.status !== "active" && (
             <Button size="sm" variant="default" className="bg-green-600 hover:bg-green-700" onClick={handleActivate}>
@@ -449,69 +704,212 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
           
           <TabsContent value="clients">
             <Card>
-              <CardHeader>
+              <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Broker's Clients</CardTitle>
+                <Button variant="outline" size="sm">
+                  <Download className="mr-2 h-4 w-4" />
+                  Export List
+                </Button>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Viewing all {broker.clientsCount} clients managed by this broker.
+                  Viewing clients managed by {broker.name}. Total clients: {broker.clientsCount}
                 </p>
-                {/* Client table would go here */}
-                <Button variant="outline" className="w-full">
-                  View All Clients
-                </Button>
+                {clients.length > 0 ? (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Client ID</TableHead>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Email</TableHead>
+                        <TableHead>Country</TableHead>
+                        <TableHead>Account Type</TableHead>
+                        <TableHead>Balance</TableHead>
+                        <TableHead>Joined</TableHead>
+                        <TableHead>Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {clients.map((client) => (
+                        <TableRow key={client.id}>
+                          <TableCell className="font-medium">{client.id}</TableCell>
+                          <TableCell>{client.name}</TableCell>
+                          <TableCell>{client.email}</TableCell>
+                          <TableCell>{client.country}</TableCell>
+                          <TableCell>{client.accountType}</TableCell>
+                          <TableCell>{client.balance}</TableCell>
+                          <TableCell>{formatDate(client.joinedDate)}</TableCell>
+                          <TableCell>
+                            <Button variant="ghost" size="sm">
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-8">
+                    <Users className="h-10 w-10 text-gray-400 mb-2" />
+                    <p className="text-gray-500 text-center">No clients found for this broker.</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
           
           <TabsContent value="transactions">
             <Card>
-              <CardHeader>
+              <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Broker Transactions</CardTitle>
+                <Button variant="outline" size="sm">
+                  <Download className="mr-2 h-4 w-4" />
+                  Export Transactions
+                </Button>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Recent financial transactions related to this broker.
+                  Recent financial transactions related to {broker.name}.
                 </p>
-                {/* Transactions table would go here */}
-                <Button variant="outline" className="w-full">
-                  View All Transactions
-                </Button>
+                {transactions.length > 0 ? (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>ID</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Type</TableHead>
+                        <TableHead>Amount</TableHead>
+                        <TableHead>Client</TableHead>
+                        <TableHead>Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {transactions.map((transaction) => (
+                        <TableRow key={transaction.id}>
+                          <TableCell className="font-medium">{transaction.id}</TableCell>
+                          <TableCell>{formatDate(transaction.date)}</TableCell>
+                          <TableCell>{transaction.type}</TableCell>
+                          <TableCell className={transaction.amount.startsWith('-') ? 'text-red-500' : 'text-green-500'}>
+                            {transaction.amount}
+                          </TableCell>
+                          <TableCell>{transaction.client}</TableCell>
+                          <TableCell>{getStatusBadge(transaction.status)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-8">
+                    <Wallet className="h-10 w-10 text-gray-400 mb-2" />
+                    <p className="text-gray-500 text-center">No transactions found for this broker.</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
           
           <TabsContent value="compliance">
             <Card>
-              <CardHeader>
+              <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Compliance & Documentation</CardTitle>
+                <Button variant="outline" size="sm">
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Upload Document
+                </Button>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Regulatory documents and compliance history for this broker.
+                  Regulatory documents and compliance history for {broker.name}.
                 </p>
-                {/* Compliance documents would go here */}
-                <div className="mt-4 space-y-2">
-                  <div className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded-md">
-                    <div className="flex items-center">
-                      <FileText className="h-4 w-4 mr-2 text-primary" />
-                      <span>Regulatory License</span>
-                    </div>
-                    <Button variant="ghost" size="sm">View</Button>
+                {documents.length > 0 ? (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Document</TableHead>
+                        <TableHead>Type</TableHead>
+                        <TableHead>Uploaded</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {documents.map((doc) => (
+                        <TableRow key={doc.id}>
+                          <TableCell className="font-medium">{doc.name}</TableCell>
+                          <TableCell>{doc.type}</TableCell>
+                          <TableCell>{formatDate(doc.uploadDate)}</TableCell>
+                          <TableCell>{getStatusBadge(doc.status)}</TableCell>
+                          <TableCell>
+                            <div className="flex space-x-2">
+                              <Button variant="ghost" size="sm">
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button variant="ghost" size="sm">
+                                <Download className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-8">
+                    <FileText className="h-10 w-10 text-gray-400 mb-2" />
+                    <p className="text-gray-500 text-center">No documents found for this broker.</p>
                   </div>
-                  <div className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded-md">
-                    <div className="flex items-center">
-                      <FileText className="h-4 w-4 mr-2 text-primary" />
-                      <span>KYC Procedures</span>
+                )}
+                
+                <div className="mt-8">
+                  <h3 className="font-medium text-lg mb-4">Compliance Timeline</h3>
+                  <div className="space-y-6">
+                    <div className="flex items-start">
+                      <div className="mr-4 mt-1">
+                        <div className="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center">
+                          <CheckCircle2 className="h-4 w-4 text-green-600" />
+                        </div>
+                      </div>
+                      <div>
+                        <p className="font-medium">License Verification Complete</p>
+                        <p className="text-sm text-muted-foreground">Broker license verified and approved</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          <Clock className="h-3 w-3 inline mr-1" />
+                          {formatDate(broker.joinedDate)}
+                        </p>
+                      </div>
                     </div>
-                    <Button variant="ghost" size="sm">View</Button>
-                  </div>
-                  <div className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded-md">
-                    <div className="flex items-center">
-                      <FileText className="h-4 w-4 mr-2 text-primary" />
-                      <span>Risk Management Policy</span>
+                    
+                    <div className="flex items-start">
+                      <div className="mr-4 mt-1">
+                        <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                          <FileText className="h-4 w-4 text-blue-600" />
+                        </div>
+                      </div>
+                      <div>
+                        <p className="font-medium">Documents Submitted</p>
+                        <p className="text-sm text-muted-foreground">KYC and AML procedures documentation submitted</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          <Clock className="h-3 w-3 inline mr-1" />
+                          {formatDate(broker.lastAuditDate)}
+                        </p>
+                      </div>
                     </div>
-                    <Button variant="ghost" size="sm">View</Button>
+                    
+                    <div className="flex items-start">
+                      <div className="mr-4 mt-1">
+                        <div className="h-8 w-8 rounded-full bg-yellow-100 flex items-center justify-center">
+                          <AlertTriangle className="h-4 w-4 text-yellow-600" />
+                        </div>
+                      </div>
+                      <div>
+                        <p className="font-medium">Quarterly Review Due</p>
+                        <p className="text-sm text-muted-foreground">Next quarterly compliance review scheduled</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          <Clock className="h-3 w-3 inline mr-1" />
+                          {formatDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString())}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -524,10 +922,10 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
                 <CardTitle>Broker Settings</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Manage settings and configurations for this broker.
+                <p className="text-sm text-muted-foreground mb-6">
+                  Manage settings and configurations for {broker.name}.
                 </p>
-                <div className="space-y-4">
+                <div className="space-y-8">
                   <div>
                     <h3 className="text-sm font-medium mb-2">Trading Platforms</h3>
                     <div className="flex flex-wrap gap-2">
@@ -538,8 +936,10 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
                       ) : (
                         <span className="text-sm text-muted-foreground">No platforms configured</span>
                       )}
-                      <Button size="sm" variant="outline" className="h-6">
-                        <Edit className="h-3 w-3 mr-1" /> Edit
+                    </div>
+                    <div className="mt-2">
+                      <Button size="sm" variant="outline" className="h-8">
+                        <Edit className="h-3 w-3 mr-1" /> Edit Platforms
                       </Button>
                     </div>
                   </div>
@@ -554,8 +954,10 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
                       ) : (
                         <span className="text-sm text-muted-foreground">No payment methods configured</span>
                       )}
-                      <Button size="sm" variant="outline" className="h-6">
-                        <Edit className="h-3 w-3 mr-1" /> Edit
+                    </div>
+                    <div className="mt-2">
+                      <Button size="sm" variant="outline" className="h-8">
+                        <Edit className="h-3 w-3 mr-1" /> Edit Payment Methods
                       </Button>
                     </div>
                   </div>
@@ -570,10 +972,59 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
                       ) : (
                         <span className="text-sm text-muted-foreground">No markets configured</span>
                       )}
-                      <Button size="sm" variant="outline" className="h-6">
-                        <Edit className="h-3 w-3 mr-1" /> Edit
+                    </div>
+                    <div className="mt-2">
+                      <Button size="sm" variant="outline" className="h-8">
+                        <Edit className="h-3 w-3 mr-1" /> Edit Markets
                       </Button>
                     </div>
+                  </div>
+                  
+                  <div>
+                    <h3 className="text-sm font-medium mb-2">Commission Structure</h3>
+                    <Card className="bg-gray-50 dark:bg-gray-800">
+                      <CardContent className="p-4">
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <p className="font-medium">Current Commission Rate</p>
+                            <p className="text-xl font-bold">{broker.commissionRate}</p>
+                          </div>
+                          <Button variant="outline" size="sm">
+                            <Edit className="h-3 w-3 mr-1" /> Modify
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                  
+                  <div>
+                    <h3 className="text-sm font-medium mb-2">API Access</h3>
+                    <Card className="bg-gray-50 dark:bg-gray-800">
+                      <CardContent className="p-4">
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <p className="font-medium">API Integration</p>
+                            <p className="text-sm text-muted-foreground">Enable API access for this broker</p>
+                          </div>
+                          <Button variant="outline" size="sm">Configure API</Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                  
+                  <div>
+                    <h3 className="text-sm font-medium mb-2">Notification Settings</h3>
+                    <Card className="bg-gray-50 dark:bg-gray-800">
+                      <CardContent className="p-4">
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <p className="font-medium">Email Notifications</p>
+                            <p className="text-sm text-muted-foreground">Configure automated notifications</p>
+                          </div>
+                          <Button variant="outline" size="sm">Configure</Button>
+                        </div>
+                      </CardContent>
+                    </Card>
                   </div>
                 </div>
               </CardContent>

@@ -1,4 +1,3 @@
-
 import { toast } from 'sonner';
 
 export type BrokerStatus = 'active' | 'pending' | 'suspended';
@@ -517,4 +516,97 @@ export const addBrokerNote = (brokerId: string, content: string): boolean => {
     return true;
   }
   return false;
+};
+
+export const updateBrokerDetails = (
+  brokerId: string, 
+  updatedDetails: Partial<BrokerDetail>
+): boolean => {
+  const broker = mockBrokers.find(b => b.id === brokerId);
+  if (broker) {
+    Object.assign(broker, updatedDetails);
+    toast.success("Broker details updated successfully");
+    return true;
+  }
+  toast.error("Failed to update broker details");
+  return false;
+};
+
+export const getBrokerClients = (brokerId: string) => {
+  const broker = mockBrokers.find(b => b.id === brokerId);
+  if (!broker) return [];
+  
+  // Generate mock clients based on broker's clientsCount
+  return Array.from({ length: broker.clientsCount > 10 ? 10 : broker.clientsCount }, (_, i) => ({
+    id: `CLT-${Math.floor(10000 + Math.random() * 90000)}`,
+    name: `Client ${i + 1}`,
+    email: `client${i + 1}@example.com`,
+    country: broker.country,
+    accountType: ['Standard', 'Premium', 'VIP'][Math.floor(Math.random() * 3)],
+    balance: `$${Math.floor(1000 + Math.random() * 50000)}`,
+    joinedDate: new Date(Date.now() - Math.floor(Math.random() * 90) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+  }));
+};
+
+export const getBrokerTransactions = (brokerId: string) => {
+  const broker = mockBrokers.find(b => b.id === brokerId);
+  if (!broker) return [];
+  
+  const transactionTypes = ['Deposit', 'Withdrawal', 'Commission', 'Fee'];
+  const statuses = ['Completed', 'Pending', 'Failed'];
+  
+  // Generate mock transactions
+  return Array.from({ length: 10 }, (_, i) => {
+    const type = transactionTypes[Math.floor(Math.random() * transactionTypes.length)];
+    const amount = Math.floor(500 + Math.random() * 10000);
+    
+    return {
+      id: `TRX-${Math.floor(10000 + Math.random() * 90000)}`,
+      date: new Date(Date.now() - Math.floor(Math.random() * 30) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      type,
+      amount: type === 'Withdrawal' || type === 'Fee' ? `-$${amount}` : `$${amount}`,
+      client: `Client ${Math.floor(1 + Math.random() * broker.clientsCount)}`,
+      status: statuses[Math.floor(Math.random() * statuses.length)]
+    };
+  });
+};
+
+export const getBrokerDocuments = (brokerId: string) => {
+  return [
+    {
+      id: "DOC-1",
+      name: "Regulatory License",
+      type: "PDF",
+      uploadDate: "2024-05-15",
+      status: "Verified"
+    },
+    {
+      id: "DOC-2",
+      name: "KYC Procedures",
+      type: "DOCX",
+      uploadDate: "2024-06-20",
+      status: "Verified"
+    },
+    {
+      id: "DOC-3",
+      name: "Risk Management Policy",
+      type: "PDF",
+      uploadDate: "2024-07-10",
+      status: "Pending Review"
+    },
+    {
+      id: "DOC-4",
+      name: "AML Policy",
+      type: "PDF",
+      uploadDate: "2024-08-05",
+      status: "Verified"
+    },
+    {
+      id: "DOC-5",
+      name: "Client Agreement Template",
+      type: "DOCX",
+      uploadDate: "2024-09-01",
+      status: "Pending Review"
+    }
+  ];
 };
