@@ -46,84 +46,19 @@ import {
   Eye,
   Edit,
   Trash2,
-  ExternalLink,
   CheckCircle,
   XCircle
 } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-
-// Mock broker data
-const mockBrokers = [
-  {
-    id: "BRK-12345",
-    name: "Alpha Forex Partners",
-    licenseNumber: "FCA-789456",
-    country: "United Kingdom",
-    status: "active",
-    clientsCount: 287,
-    tradingVolume: "$4.6M",
-    commissionRate: "2.5%",
-    joinedDate: "2022-05-15"
-  },
-  {
-    id: "BRK-12346",
-    name: "Global Trade Solutions",
-    licenseNumber: "ASIC-456123",
-    country: "Australia",
-    status: "active",
-    clientsCount: 142,
-    tradingVolume: "$2.3M",
-    commissionRate: "2.2%",
-    joinedDate: "2023-01-10"
-  },
-  {
-    id: "BRK-12347",
-    name: "Eastern Markets Ltd",
-    licenseNumber: "FSA-234567",
-    country: "Japan",
-    status: "pending",
-    clientsCount: 76,
-    tradingVolume: "$980K",
-    commissionRate: "2.8%",
-    joinedDate: "2023-08-22"
-  },
-  {
-    id: "BRK-12348",
-    name: "Occidental Trading",
-    licenseNumber: "CFTC-891234",
-    country: "United States",
-    status: "suspended",
-    clientsCount: 98,
-    tradingVolume: "$1.7M",
-    commissionRate: "2.1%",
-    joinedDate: "2021-11-05"
-  },
-  {
-    id: "BRK-12349",
-    name: "Nordic Forex Group",
-    licenseNumber: "FIN-345678",
-    country: "Finland",
-    status: "active",
-    clientsCount: 124,
-    tradingVolume: "$2.1M",
-    commissionRate: "2.4%",
-    joinedDate: "2022-09-18"
-  },
-  {
-    id: "BRK-12350",
-    name: "Middle East Trade Co.",
-    licenseNumber: "DFSA-678912",
-    country: "UAE",
-    status: "pending",
-    clientsCount: 56,
-    tradingVolume: "$760K",
-    commissionRate: "3.0%",
-    joinedDate: "2023-11-30"
-  }
-];
-
-type BrokerStatus = "active" | "pending" | "suspended";
+import { 
+  getBrokers, 
+  addBroker, 
+  updateBrokerStatus, 
+  deleteBroker, 
+  BrokerStatus,
+  Broker
+} from "@/services/brokerService";
 
 interface BrokerManagementPageProps {
   onBrokerSelect: (brokerId: string) => void;
@@ -140,9 +75,10 @@ const BrokerManagementPage = ({ onBrokerSelect }: BrokerManagementPageProps) => 
     country: "",
     commissionRate: ""
   });
+  const [brokers, setBrokers] = useState<Broker[]>(getBrokers());
 
   // Filter brokers based on search term and filters
-  const filteredBrokers = mockBrokers.filter(broker => {
+  const filteredBrokers = brokers.filter(broker => {
     const matchesSearch = 
       broker.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       broker.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -155,10 +91,8 @@ const BrokerManagementPage = ({ onBrokerSelect }: BrokerManagementPageProps) => 
   });
 
   const handleAddBroker = () => {
-    // Normally would send this to an API endpoint
-    const newBrokerId = `BRK-${Math.floor(10000 + Math.random() * 90000)}`;
-
-    toast.success(`Broker "${newBroker.name}" added successfully!`);
+    const broker = addBroker(newBroker);
+    setBrokers([broker, ...brokers.filter(b => b.id !== broker.id)]);
     setIsNewBrokerDialogOpen(false);
     setNewBroker({
       name: "",
@@ -169,15 +103,34 @@ const BrokerManagementPage = ({ onBrokerSelect }: BrokerManagementPageProps) => 
   };
 
   const handleActivateBroker = (brokerId: string) => {
-    toast.success(`Broker ${brokerId} activated successfully`);
+    if (updateBrokerStatus(brokerId, 'active')) {
+      setBrokers(brokers.map(broker => 
+        broker.id === brokerId ? { ...broker, status: 'active' as BrokerStatus } : broker
+      ));
+      toast.success(`Broker ${brokerId} activated successfully`);
+    } else {
+      toast.error("Failed to activate broker");
+    }
   };
 
   const handleSuspendBroker = (brokerId: string) => {
-    toast.error(`Broker ${brokerId} suspended`);
+    if (updateBrokerStatus(brokerId, 'suspended')) {
+      setBrokers(brokers.map(broker => 
+        broker.id === brokerId ? { ...broker, status: 'suspended' as BrokerStatus } : broker
+      ));
+      toast.error(`Broker ${brokerId} suspended`);
+    } else {
+      toast.error("Failed to suspend broker");
+    }
   };
 
   const handleDeleteBroker = (brokerId: string) => {
-    toast.success(`Broker ${brokerId} deleted successfully`);
+    if (deleteBroker(brokerId)) {
+      setBrokers(brokers.filter(broker => broker.id !== brokerId));
+      toast.success(`Broker ${brokerId} deleted successfully`);
+    } else {
+      toast.error("Failed to delete broker");
+    }
   };
 
   const getStatusBadge = (status: BrokerStatus) => {
@@ -203,7 +156,7 @@ const BrokerManagementPage = ({ onBrokerSelect }: BrokerManagementPageProps) => 
   };
 
   // Get unique countries from brokers for the filter
-  const uniqueCountries = Array.from(new Set(mockBrokers.map(broker => broker.country)));
+  const uniqueCountries = Array.from(new Set(brokers.map(broker => broker.country)));
 
   return (
     <div className="space-y-6">
@@ -344,85 +297,93 @@ const BrokerManagementPage = ({ onBrokerSelect }: BrokerManagementPageProps) => 
           </TableRow>
         </TableHeader>
         <TableBody>
-          {filteredBrokers.map((broker) => (
-            <TableRow key={broker.id} onClick={() => onBrokerSelect(broker.id)} className="cursor-pointer">
-              <TableCell className="font-medium">{broker.id}</TableCell>
-              <TableCell>
-                <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 bg-primary/10 text-primary rounded-full flex items-center justify-center">
-                    <Building className="h-4 w-4" />
+          {filteredBrokers.length > 0 ? (
+            filteredBrokers.map((broker) => (
+              <TableRow key={broker.id} onClick={() => onBrokerSelect(broker.id)} className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">
+                <TableCell className="font-medium">{broker.id}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <div className="h-8 w-8 bg-primary/10 text-primary rounded-full flex items-center justify-center">
+                      <Building className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="font-medium">{broker.name}</div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="font-medium">{broker.name}</div>
-                  </div>
-                </div>
-              </TableCell>
-              <TableCell>{broker.licenseNumber}</TableCell>
-              <TableCell>{broker.country}</TableCell>
-              <TableCell>{broker.clientsCount}</TableCell>
-              <TableCell>{broker.tradingVolume}</TableCell>
-              <TableCell>{broker.commissionRate}</TableCell>
-              <TableCell>{getStatusBadge(broker.status as BrokerStatus)}</TableCell>
-              <TableCell>{formatDate(broker.joinedDate)}</TableCell>
-              <TableCell onClick={(e) => e.stopPropagation()}>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                      <span className="sr-only">Open menu</span>
-                      <MoreVertical className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem className="flex cursor-pointer items-center" onClick={() => onBrokerSelect(broker.id)}>
-                      <Eye className="mr-2 h-4 w-4" />
-                      View Details
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="flex cursor-pointer items-center">
-                      <Edit className="mr-2 h-4 w-4" />
-                      Edit Details
-                    </DropdownMenuItem>
-                    {broker.status !== "active" && (
-                      <DropdownMenuItem 
-                        className="flex cursor-pointer items-center text-green-600" 
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleActivateBroker(broker.id);
-                        }}
-                      >
-                        <CheckCircle className="mr-2 h-4 w-4" />
-                        Activate
+                </TableCell>
+                <TableCell>{broker.licenseNumber}</TableCell>
+                <TableCell>{broker.country}</TableCell>
+                <TableCell>{broker.clientsCount}</TableCell>
+                <TableCell>{broker.tradingVolume}</TableCell>
+                <TableCell>{broker.commissionRate}</TableCell>
+                <TableCell>{getStatusBadge(broker.status as BrokerStatus)}</TableCell>
+                <TableCell>{formatDate(broker.joinedDate)}</TableCell>
+                <TableCell onClick={(e) => e.stopPropagation()}>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                        <span className="sr-only">Open menu</span>
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem className="flex cursor-pointer items-center" onClick={() => onBrokerSelect(broker.id)}>
+                        <Eye className="mr-2 h-4 w-4" />
+                        View Details
                       </DropdownMenuItem>
-                    )}
-                    {broker.status !== "suspended" && (
+                      <DropdownMenuItem className="flex cursor-pointer items-center">
+                        <Edit className="mr-2 h-4 w-4" />
+                        Edit Details
+                      </DropdownMenuItem>
+                      {broker.status !== "active" && (
+                        <DropdownMenuItem 
+                          className="flex cursor-pointer items-center text-green-600" 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleActivateBroker(broker.id);
+                          }}
+                        >
+                          <CheckCircle className="mr-2 h-4 w-4" />
+                          Activate
+                        </DropdownMenuItem>
+                      )}
+                      {broker.status !== "suspended" && (
+                        <DropdownMenuItem
+                          className="flex cursor-pointer items-center text-amber-600"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleSuspendBroker(broker.id);
+                          }}
+                        >
+                          <XCircle className="mr-2 h-4 w-4" />
+                          Suspend
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuSeparator />
                       <DropdownMenuItem
-                        className="flex cursor-pointer items-center text-amber-600"
+                        className="flex cursor-pointer items-center text-red-600"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleSuspendBroker(broker.id);
+                          handleDeleteBroker(broker.id);
                         }}
                       >
-                        <XCircle className="mr-2 h-4 w-4" />
-                        Suspend
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Delete
                       </DropdownMenuItem>
-                    )}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      className="flex cursor-pointer items-center text-red-600"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteBroker(broker.id);
-                      }}
-                    >
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell colSpan={10} className="text-center py-8 text-gray-500">
+                No brokers found matching your filters
               </TableCell>
             </TableRow>
-          ))}
+          )}
         </TableBody>
       </Table>
     </div>

@@ -12,11 +12,7 @@ import {
   FileText,
   MessageSquare,
   Settings,
-  AlertCircle,
   BarChart,
-  ChevronRight,
-  CreditCard,
-  Landmark,
   Globe,
   Phone,
   Mail,
@@ -24,98 +20,94 @@ import {
   CheckCircle,
   XCircle,
   Trash2,
+  PlusCircle
 } from "lucide-react";
 import { toast } from 'sonner';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { 
+  getBrokerById, 
+  updateBrokerStatus, 
+  deleteBroker, 
+  addBrokerNote, 
+  BrokerStatus 
+} from '@/services/brokerService';
 
 interface BrokerDetailsProps {
   brokerId: string;
   onBack: () => void;
 }
 
-// Mock broker detailed data (normally this would be fetched from API)
-const mockBrokerData = {
-  id: "BRK-12345",
-  name: "Alpha Forex Partners",
-  licenseNumber: "FCA-789456",
-  country: "United Kingdom",
-  status: "active",
-  clientsCount: 287,
-  tradingVolume: "$4.6M",
-  commissionRate: "2.5%",
-  joinedDate: "2022-05-15",
-  address: "123 Financial Street, London, UK",
-  website: "https://alphaforexpartners.com",
-  phone: "+44 20 1234 5678",
-  email: "contact@alphaforexpartners.com",
-  primaryContact: "James Wilson",
-  contactPosition: "CEO",
-  contactEmail: "james@alphaforexpartners.com",
-  contactPhone: "+44 20 1234 5679",
-  complianceOfficer: "Sarah Thompson",
-  complianceEmail: "compliance@alphaforexpartners.com",
-  regulator: "Financial Conduct Authority (FCA)",
-  regulatoryStatus: "Fully Regulated",
-  lastAuditDate: "2023-11-15",
-  platforms: ["MT4", "MT5", "cTrader"],
-  paymentMethods: ["Bank Transfer", "Credit Card", "Skrill", "Neteller"],
-  markets: ["Forex", "Indices", "Commodities", "Cryptocurrencies"],
-  monthlyStats: [
-    {
-      month: "Jan 2025",
-      newClients: 24,
-      volume: "$420K",
-      commission: "$10.5K"
-    },
-    {
-      month: "Dec 2024",
-      newClients: 18,
-      volume: "$380K",
-      commission: "$9.5K"
-    },
-    {
-      month: "Nov 2024",
-      newClients: 29,
-      volume: "$450K",
-      commission: "$11.25K"
-    }
-  ],
-  recentNotes: [
-    {
-      date: "2025-03-20",
-      author: "Admin",
-      content: "Quarterly compliance review completed - no issues found"
-    },
-    {
-      date: "2025-02-10",
-      author: "Support Team",
-      content: "Requested update to commission structure starting next month"
-    },
-    {
-      date: "2025-01-05",
-      author: "Admin",
-      content: "New marketing campaign approval - all materials reviewed"
-    }
-  ]
-};
-
 const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
   const [activeTab, setActiveTab] = useState("overview");
+  const [isAddNoteDialogOpen, setIsAddNoteDialogOpen] = useState(false);
+  const [newNote, setNewNote] = useState("");
+
+  // Get broker data based on ID
+  const broker = getBrokerById(brokerId);
+
+  if (!broker) {
+    return (
+      <div className="flex flex-col items-center justify-center h-64">
+        <h2 className="text-2xl font-bold">Broker not found</h2>
+        <p className="text-gray-500 mt-2">The broker you're looking for doesn't exist or has been removed.</p>
+        <Button className="mt-6" onClick={onBack}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Brokers
+        </Button>
+      </div>
+    );
+  }
 
   const handleActivate = () => {
-    toast.success(`Broker ${brokerId} has been activated`);
+    if (updateBrokerStatus(brokerId, 'active')) {
+      toast.success(`Broker ${broker.name} has been activated`);
+    } else {
+      toast.error("Failed to activate broker");
+    }
   };
 
   const handleSuspend = () => {
-    toast.success(`Broker ${brokerId} has been suspended`);
+    if (updateBrokerStatus(brokerId, 'suspended')) {
+      toast.success(`Broker ${broker.name} has been suspended`);
+    } else {
+      toast.error("Failed to suspend broker");
+    }
   };
 
   const handleDelete = () => {
-    toast.error(`Broker ${brokerId} has been deleted`);
-    onBack();
+    if (deleteBroker(brokerId)) {
+      toast.error(`Broker ${broker.name} has been deleted`);
+      onBack();
+    } else {
+      toast.error("Failed to delete broker");
+    }
   };
   
-  // Normally we would fetch the broker data based on the ID
-  const broker = mockBrokerData;
+  const handleAddNote = () => {
+    if (newNote.trim() === "") {
+      toast.error("Note content cannot be empty");
+      return;
+    }
+    
+    if (addBrokerNote(brokerId, newNote)) {
+      toast.success("Note added successfully");
+      setIsAddNoteDialogOpen(false);
+      setNewNote("");
+    } else {
+      toast.error("Failed to add note");
+    }
+  };
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -256,7 +248,7 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">Address</p>
-                      <p>{broker.address}</p>
+                      <p>{broker.address || "Not provided"}</p>
                     </div>
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">Country</p>
@@ -266,25 +258,33 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
                       <p className="text-sm font-medium text-muted-foreground">Website</p>
                       <div className="flex items-center">
                         <Globe className="mr-1 h-3 w-3 text-muted-foreground" />
-                        <a href={broker.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                          {broker.website.replace('https://', '')}
-                        </a>
+                        {broker.website ? (
+                          <a href={broker.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                            {broker.website.replace('https://', '')}
+                          </a>
+                        ) : (
+                          <span>Not provided</span>
+                        )}
                       </div>
                     </div>
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">Phone</p>
                       <div className="flex items-center">
                         <Phone className="mr-1 h-3 w-3 text-muted-foreground" />
-                        <span>{broker.phone}</span>
+                        <span>{broker.phone || "Not provided"}</span>
                       </div>
                     </div>
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">Email</p>
                       <div className="flex items-center">
                         <Mail className="mr-1 h-3 w-3 text-muted-foreground" />
-                        <a href={`mailto:${broker.email}`} className="text-primary hover:underline">
-                          {broker.email}
-                        </a>
+                        {broker.email ? (
+                          <a href={`mailto:${broker.email}`} className="text-primary hover:underline">
+                            {broker.email}
+                          </a>
+                        ) : (
+                          <span>Not provided</span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -294,21 +294,25 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <p className="text-sm font-medium text-muted-foreground">Name</p>
-                        <p>{broker.primaryContact}</p>
+                        <p>{broker.primaryContact || "Not assigned"}</p>
                       </div>
                       <div>
                         <p className="text-sm font-medium text-muted-foreground">Position</p>
-                        <p>{broker.contactPosition}</p>
+                        <p>{broker.contactPosition || "Not specified"}</p>
                       </div>
                       <div>
                         <p className="text-sm font-medium text-muted-foreground">Email</p>
-                        <a href={`mailto:${broker.contactEmail}`} className="text-primary hover:underline">
-                          {broker.contactEmail}
-                        </a>
+                        {broker.contactEmail ? (
+                          <a href={`mailto:${broker.contactEmail}`} className="text-primary hover:underline">
+                            {broker.contactEmail}
+                          </a>
+                        ) : (
+                          <span>Not provided</span>
+                        )}
                       </div>
                       <div>
                         <p className="text-sm font-medium text-muted-foreground">Phone</p>
-                        <p>{broker.contactPhone}</p>
+                        <p>{broker.contactPhone || "Not provided"}</p>
                       </div>
                     </div>
                   </div>
@@ -327,54 +331,62 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
                     </div>
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">Regulator</p>
-                      <p>{broker.regulator}</p>
+                      <p>{broker.regulator || "Not specified"}</p>
                     </div>
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">Status</p>
-                      <p>{broker.regulatoryStatus}</p>
+                      <p>{broker.regulatoryStatus || "Not specified"}</p>
                     </div>
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">Last Audit</p>
-                      <p>{formatDate(broker.lastAuditDate)}</p>
+                      <p>{broker.lastAuditDate ? formatDate(broker.lastAuditDate) : "Not conducted"}</p>
                     </div>
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">Compliance Officer</p>
-                      <p>{broker.complianceOfficer}</p>
+                      <p>{broker.complianceOfficer || "Not assigned"}</p>
                     </div>
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">Compliance Email</p>
-                      <a href={`mailto:${broker.complianceEmail}`} className="text-primary hover:underline">
-                        {broker.complianceEmail}
-                      </a>
+                      {broker.complianceEmail ? (
+                        <a href={`mailto:${broker.complianceEmail}`} className="text-primary hover:underline">
+                          {broker.complianceEmail}
+                        </a>
+                      ) : (
+                        <span>Not provided</span>
+                      )}
                     </div>
                   </div>
                 </CardContent>
               </Card>
             </div>
             
-            {/* Recent Activity */}
+            {/* Monthly Statistics */}
             <Card>
               <CardHeader>
                 <CardTitle>Monthly Statistics</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-8">
-                  {broker.monthlyStats.map((stat) => (
-                    <div className="flex items-center" key={stat.month}>
-                      <div className="space-y-1 flex-1">
-                        <p className="text-sm font-medium leading-none">
-                          {stat.month}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          New Clients: {stat.newClients} • Volume: {stat.volume}
-                        </p>
+                {broker.monthlyStats && broker.monthlyStats.length > 0 ? (
+                  <div className="space-y-8">
+                    {broker.monthlyStats.map((stat, index) => (
+                      <div className="flex items-center" key={index}>
+                        <div className="space-y-1 flex-1">
+                          <p className="text-sm font-medium leading-none">
+                            {stat.month}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            New Clients: {stat.newClients} • Volume: {stat.volume}
+                          </p>
+                        </div>
+                        <div className="font-medium">
+                          {stat.commission}
+                        </div>
                       </div>
-                      <div className="font-medium">
-                        {stat.commission}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No monthly statistics available</p>
+                )}
               </CardContent>
             </Card>
             
@@ -382,22 +394,55 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Notes & Comments</CardTitle>
-                <Button variant="outline" size="sm">
-                  Add Note
-                </Button>
+                <Dialog open={isAddNoteDialogOpen} onOpenChange={setIsAddNoteDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <PlusCircle className="mr-2 h-4 w-4" />
+                      Add Note
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Add New Note</DialogTitle>
+                      <DialogDescription>
+                        Add a new note or comment about this broker.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid gap-2">
+                        <Label htmlFor="note">Note Content</Label>
+                        <Textarea
+                          id="note"
+                          placeholder="Enter your note here..."
+                          value={newNote}
+                          onChange={(e) => setNewNote(e.target.value)}
+                          rows={4}
+                        />
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setIsAddNoteDialogOpen(false)}>Cancel</Button>
+                      <Button onClick={handleAddNote}>Add Note</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {broker.recentNotes.map((note, index) => (
-                    <div key={index} className="border-b border-gray-200 pb-4 last:border-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <p className="text-sm font-medium">{note.author}</p>
-                        <p className="text-xs text-muted-foreground">{formatDate(note.date)}</p>
+                {broker.recentNotes && broker.recentNotes.length > 0 ? (
+                  <div className="space-y-4">
+                    {broker.recentNotes.map((note, index) => (
+                      <div key={index} className="border-b border-gray-200 pb-4 last:border-0">
+                        <div className="flex items-center justify-between mb-1">
+                          <p className="text-sm font-medium">{note.author}</p>
+                          <p className="text-xs text-muted-foreground">{formatDate(note.date)}</p>
+                        </div>
+                        <p className="text-sm">{note.content}</p>
                       </div>
-                      <p className="text-sm">{note.content}</p>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No notes available</p>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -482,14 +527,17 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
                 <p className="text-sm text-muted-foreground mb-4">
                   Manage settings and configurations for this broker.
                 </p>
-                {/* Settings form would go here */}
                 <div className="space-y-4">
                   <div>
                     <h3 className="text-sm font-medium mb-2">Trading Platforms</h3>
                     <div className="flex flex-wrap gap-2">
-                      {broker.platforms.map((platform) => (
-                        <Badge key={platform} variant="secondary">{platform}</Badge>
-                      ))}
+                      {broker.platforms && broker.platforms.length > 0 ? (
+                        broker.platforms.map((platform, index) => (
+                          <Badge key={index} variant="secondary">{platform}</Badge>
+                        ))
+                      ) : (
+                        <span className="text-sm text-muted-foreground">No platforms configured</span>
+                      )}
                       <Button size="sm" variant="outline" className="h-6">
                         <Edit className="h-3 w-3 mr-1" /> Edit
                       </Button>
@@ -499,9 +547,13 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
                   <div>
                     <h3 className="text-sm font-medium mb-2">Payment Methods</h3>
                     <div className="flex flex-wrap gap-2">
-                      {broker.paymentMethods.map((method) => (
-                        <Badge key={method} variant="secondary">{method}</Badge>
-                      ))}
+                      {broker.paymentMethods && broker.paymentMethods.length > 0 ? (
+                        broker.paymentMethods.map((method, index) => (
+                          <Badge key={index} variant="secondary">{method}</Badge>
+                        ))
+                      ) : (
+                        <span className="text-sm text-muted-foreground">No payment methods configured</span>
+                      )}
                       <Button size="sm" variant="outline" className="h-6">
                         <Edit className="h-3 w-3 mr-1" /> Edit
                       </Button>
@@ -511,9 +563,13 @@ const BrokerDetails = ({ brokerId, onBack }: BrokerDetailsProps) => {
                   <div>
                     <h3 className="text-sm font-medium mb-2">Available Markets</h3>
                     <div className="flex flex-wrap gap-2">
-                      {broker.markets.map((market) => (
-                        <Badge key={market} variant="secondary">{market}</Badge>
-                      ))}
+                      {broker.markets && broker.markets.length > 0 ? (
+                        broker.markets.map((market, index) => (
+                          <Badge key={index} variant="secondary">{market}</Badge>
+                        ))
+                      ) : (
+                        <span className="text-sm text-muted-foreground">No markets configured</span>
+                      )}
                       <Button size="sm" variant="outline" className="h-6">
                         <Edit className="h-3 w-3 mr-1" /> Edit
                       </Button>
