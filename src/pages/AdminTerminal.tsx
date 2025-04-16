@@ -39,7 +39,7 @@ const AdminTerminal = () => {
       {/* Admin Sidebar */}
       <AdminSidebar currentView={currentView} onViewChange={handleViewChange} />
       
-      <div className="flex flex-col flex-1 overflow-hidden">
+      <div className="flex flex-col flex-1 md:ml-64">
         {/* Admin Header */}
         <AdminHeader />
         
