@@ -91,9 +91,11 @@ const ClientLayout = ({ children }: ClientLayoutProps) => {
       {/* Sidebar */}
       <aside className="fixed left-0 top-0 h-screen w-64 border-r bg-card p-4 flex flex-col">
         <div className="mb-8">
-          <Button className="w-full" size="lg">
-            <Home className="mr-2 h-4 w-4" />
-            Launch Webtrader
+          <Button className="w-full" size="lg" asChild>
+            <Link to="/trading">
+              <Home className="mr-2 h-4 w-4" />
+              Launch Webtrader
+            </Link>
           </Button>
         </div>
 
