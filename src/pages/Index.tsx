@@ -2,6 +2,7 @@
 import Hero from '../components/home/Hero';
 import Stats from '../components/home/Stats';
 import TradingInstruments from '../components/home/TradingInstruments';
+import UpgradeTrading from '../components/home/UpgradeTrading';
 import Features from '../components/home/Features';
 import TradingPlatforms from '../components/home/TradingPlatforms';
 import Testimonials from '../components/home/Testimonials';
@@ -17,6 +18,7 @@ const Index = () => {
         <Hero />
         <Stats />
         <TradingInstruments />
+        <UpgradeTrading />
         <Features />
         <TradingPlatforms />
         <Testimonials />
