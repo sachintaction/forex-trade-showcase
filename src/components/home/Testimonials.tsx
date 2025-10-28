@@ -49,11 +49,11 @@ const Testimonials = () => {
   };
 
   return (
-    <section className="py-20 bg-forex-light">
+    <section className="py-20 bg-background">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">What Our Traders Say</h2>
-          <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+          <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
             Join thousands of satisfied traders who have chosen ForexCRM for their trading journey.
           </p>
         </div>
@@ -63,18 +63,18 @@ const Testimonials = () => {
           <div className="absolute top-1/2 left-0 transform -translate-y-1/2 -translate-x-4 z-10 hidden md:block">
             <button 
               onClick={handlePrev}
-              className="bg-white rounded-full p-2 shadow-md hover:bg-gray-100 transition-colors"
+              className="bg-card rounded-full p-2 shadow-md hover:bg-muted transition-colors border border-border"
             >
-              <ChevronLeft className="h-6 w-6 text-forex-primary" />
+              <ChevronLeft className="h-6 w-6 text-primary" />
             </button>
           </div>
           
           <div className="absolute top-1/2 right-0 transform -translate-y-1/2 translate-x-4 z-10 hidden md:block">
             <button 
               onClick={handleNext}
-              className="bg-white rounded-full p-2 shadow-md hover:bg-gray-100 transition-colors"
+              className="bg-card rounded-full p-2 shadow-md hover:bg-muted transition-colors border border-border"
             >
-              <ChevronRight className="h-6 w-6 text-forex-primary" />
+              <ChevronRight className="h-6 w-6 text-primary" />
             </button>
           </div>
           
@@ -83,7 +83,7 @@ const Testimonials = () => {
             {testimonials.slice(currentIndex, currentIndex + 2).map((testimonial, index) => (
               <div 
                 key={index} 
-                className="bg-white rounded-lg p-8 shadow-md card-hover"
+                className="bg-card rounded-xl p-8 shadow-sm card-hover border border-border"
               >
                 <div className="flex items-center mb-6">
                   <img 
@@ -93,7 +93,7 @@ const Testimonials = () => {
                   />
                   <div>
                     <h4 className="font-bold">{testimonial.name}</h4>
-                    <p className="text-gray-600 text-sm">{testimonial.role}</p>
+                    <p className="text-muted-foreground text-sm">{testimonial.role}</p>
                     <div className="flex mt-1">
                       {[...Array(5)].map((_, i) => (
                         <Star 
@@ -106,7 +106,7 @@ const Testimonials = () => {
                     </div>
                   </div>
                 </div>
-                <p className="text-gray-700 italic">&ldquo;{testimonial.content}&rdquo;</p>
+                <p className="text-foreground italic">&ldquo;{testimonial.content}&rdquo;</p>
               </div>
             ))}
           </div>
@@ -115,15 +115,15 @@ const Testimonials = () => {
           <div className="flex justify-center mt-8 space-x-4 md:hidden">
             <button 
               onClick={handlePrev}
-              className="bg-white rounded-full p-2 shadow-md hover:bg-gray-100 transition-colors"
+              className="bg-card rounded-full p-2 shadow-md hover:bg-muted transition-colors border border-border"
             >
-              <ChevronLeft className="h-5 w-5 text-forex-primary" />
+              <ChevronLeft className="h-5 w-5 text-primary" />
             </button>
             <button 
               onClick={handleNext}
-              className="bg-white rounded-full p-2 shadow-md hover:bg-gray-100 transition-colors"
+              className="bg-card rounded-full p-2 shadow-md hover:bg-muted transition-colors border border-border"
             >
-              <ChevronRight className="h-5 w-5 text-forex-primary" />
+              <ChevronRight className="h-5 w-5 text-primary" />
             </button>
           </div>
           
@@ -133,8 +133,8 @@ const Testimonials = () => {
               <button 
                 key={index} 
                 onClick={() => setCurrentIndex(index)}
-                className={`w-3 h-3 rounded-full mx-1 ${
-                  index === currentIndex ? 'bg-forex-primary' : 'bg-gray-300'
+                className={`w-3 h-3 rounded-full mx-1 transition-colors ${
+                  index === currentIndex ? 'bg-primary' : 'bg-muted'
                 }`}
               />
             ))}

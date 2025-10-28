@@ -62,15 +62,15 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="bg-white shadow-sm sticky top-0 z-50">
-      <div className="container mx-auto">
+    <nav className="bg-white border-b border-border sticky top-0 z-50 shadow-sm">
+      <div className="container mx-auto px-4">
         <div className="flex justify-between items-center py-4">
           <div className="flex items-center">
-            <Link to="/" className="text-2xl font-bold text-forex-primary">ForexCRM</Link>
+            <Link to="/" className="text-2xl font-bold text-primary">ForexCRM</Link>
           </div>
           
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-2">
+          <div className="hidden lg:flex items-center space-x-1">
             {navItems.map((item) => (
               <div key={item.name} className="relative group">
                 <button 
@@ -82,12 +82,12 @@ const Navbar = () => {
                 </button>
                 
                 {dropdownOpen === item.name && (
-                  <div className="absolute top-full left-0 bg-white shadow-lg rounded-md py-2 w-48 animate-fade-in">
+                  <div className="absolute top-full left-0 bg-white shadow-xl rounded-lg py-2 w-56 mt-2 animate-fade-in border border-border z-50">
                     {item.dropdown.map((dropItem) => (
                       <Link 
                         key={dropItem.name}
                         to={dropItem.path}
-                        className="block px-4 py-2 hover:bg-forex-light hover:text-forex-primary"
+                        className="block px-4 py-3 hover:bg-muted hover:text-primary transition-colors text-sm font-medium"
                         onClick={() => setDropdownOpen(null)}
                       >
                         {dropItem.name}
@@ -100,21 +100,22 @@ const Navbar = () => {
           </div>
 
           {/* Action Buttons */}
-          <div className="hidden md:flex items-center space-x-4">
-            <Link to="/dashboard" className="flex items-center nav-link">
+          <div className="hidden lg:flex items-center gap-3">
+            <Link to="/dashboard" className="flex items-center nav-link text-sm">
               <User className="mr-1 h-4 w-4" />
               Client Portal
             </Link>
-            <Link to="/admin" className="flex items-center nav-link">
+            <Link to="/admin" className="flex items-center nav-link text-sm">
               <Shield className="mr-1 h-4 w-4" />
               Admin Portal
             </Link>
-            <Link to="#" className="btn-primary">Open Account</Link>
+            <Link to="#" className="bg-foreground text-background hover:bg-foreground/90 px-6 py-2.5 rounded-md font-semibold text-sm transition-all">Login</Link>
+            <Link to="#" className="bg-primary text-primary-foreground hover:bg-primary/90 px-6 py-2.5 rounded-md font-semibold text-sm transition-all">Join now</Link>
           </div>
           
           {/* Mobile menu button */}
-          <div className="md:hidden">
-            <button onClick={() => setIsOpen(!isOpen)} className="text-forex-dark">
+          <div className="lg:hidden">
+            <button onClick={() => setIsOpen(!isOpen)} className="text-foreground">
               {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
           </div>
@@ -122,24 +123,24 @@ const Navbar = () => {
         
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="md:hidden py-4 animate-fade-in">
+          <div className="lg:hidden py-4 animate-fade-in border-t border-border">
             {navItems.map((item) => (
               <div key={item.name} className="py-2">
                 <button 
-                  className="w-full text-left px-4 py-2 font-medium flex justify-between items-center"
+                  className="w-full text-left px-4 py-2 font-medium flex justify-between items-center hover:text-primary transition-colors"
                   onClick={() => toggleDropdown(item.name)}
                 >
                   {item.name}
-                  <ChevronDown className={`h-4 w-4 transform ${dropdownOpen === item.name ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`h-4 w-4 transform transition-transform ${dropdownOpen === item.name ? 'rotate-180' : ''}`} />
                 </button>
                 
                 {dropdownOpen === item.name && (
-                  <div className="pl-8 py-2 space-y-2 animate-slide-up">
+                  <div className="pl-8 py-2 space-y-1 animate-slide-up">
                     {item.dropdown.map((dropItem) => (
                       <Link 
                         key={dropItem.name}
                         to={dropItem.path}
-                        className="block py-1"
+                        className="block py-2 text-sm hover:text-primary transition-colors"
                         onClick={() => setIsOpen(false)}
                       >
                         {dropItem.name}
@@ -149,16 +150,17 @@ const Navbar = () => {
                 )}
               </div>
             ))}
-            <div className="mt-4 space-y-2 px-4">
-              <Link to="/dashboard" className="flex items-center py-2">
+            <div className="mt-4 space-y-3 px-4 pt-4 border-t border-border">
+              <Link to="/dashboard" className="flex items-center py-2 text-sm font-medium">
                 <User className="mr-2 h-4 w-4" />
                 Client Portal
               </Link>
-              <Link to="/admin" className="flex items-center py-2">
+              <Link to="/admin" className="flex items-center py-2 text-sm font-medium">
                 <Shield className="mr-2 h-4 w-4" />
                 Admin Portal
               </Link>
-              <Link to="#" className="btn-primary block text-center">Open Account</Link>
+              <Link to="#" className="bg-foreground text-background px-6 py-3 rounded-md font-semibold text-sm block text-center">Login</Link>
+              <Link to="#" className="bg-primary text-primary-foreground px-6 py-3 rounded-md font-semibold text-sm block text-center">Join now</Link>
             </div>
           </div>
         )}

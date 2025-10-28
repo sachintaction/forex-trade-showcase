@@ -62,14 +62,6 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
-				},
-				// Forex CRM custom colors
-				forex: {
-					'primary': '#0056b3',
-					'secondary': '#003b7a',
-					'accent': '#00c389',
-					'light': '#f8f9fa',
-					'dark': '#333333',
 				}
 			},
 			borderRadius: {

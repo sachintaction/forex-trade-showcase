@@ -1,5 +1,6 @@
 
 import Hero from '../components/home/Hero';
+import Stats from '../components/home/Stats';
 import Features from '../components/home/Features';
 import TradingPlatforms from '../components/home/TradingPlatforms';
 import Testimonials from '../components/home/Testimonials';
@@ -13,6 +14,7 @@ const Index = () => {
       <Navbar />
       <main className="flex-grow">
         <Hero />
+        <Stats />
         <Features />
         <TradingPlatforms />
         <Testimonials />

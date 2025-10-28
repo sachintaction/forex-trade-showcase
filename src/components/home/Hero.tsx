@@ -5,77 +5,57 @@ import { Button } from '@/components/ui/button';
 
 const Hero = () => {
   return (
-    <div className="hero-gradient text-white">
-      <div className="container mx-auto py-20 px-4 md:py-32">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-          <div className="animate-fade-in">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Trade with Confidence on Our Professional Platform
+    <div className="hero-gradient text-white min-h-[600px] flex items-center">
+      <div className="container mx-auto py-16 px-4 md:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div className="animate-fade-in space-y-8">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+              Your No.1 Trading Provider
             </h1>
-            <p className="text-lg md:text-xl mb-8 text-gray-100">
-              Experience seamless forex and CFD trading with competitive spreads, fast execution, and advanced tools for traders of all levels.
+            <p className="text-lg md:text-xl text-white/90 leading-relaxed max-w-xl">
+              With local analysis and support. Access over 1,350 instruments to trade as CFDs, including Margin FX, indices, commodities, cryptocurrencies and shares.
             </p>
-            <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
-              <Link to="#" className="btn-accent">
-                Open Live Account
-              </Link>
-              <Link to="#" className="bg-white bg-opacity-20 hover:bg-opacity-30 transition-colors px-6 py-3 rounded-md font-medium inline-flex items-center">
-                Try Demo Account
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Button className="btn-secondary text-white border-white/30 hover:bg-white/10 text-lg px-8 py-6 h-auto">
+                Login
+              </Button>
+              <Button className="bg-secondary text-white hover:bg-secondary/90 text-lg px-8 py-6 h-auto">
+                Ready to trade? Apply in minutes
                 <ArrowRight className="ml-2 h-5 w-5" />
-              </Link>
-              {/* Admin Terminal Access Button */}
-              <Link to="/admin" className="ml-4">
-                <Button variant="outline">
-                  <Shield className="mr-2 h-4 w-4" /> Admin Portal
-                </Button>
-              </Link>
+              </Button>
             </div>
+            <Link to="/admin" className="inline-block">
+              <Button variant="outline" className="border-white/30 text-white hover:bg-white/10">
+                <Shield className="mr-2 h-4 w-4" /> Admin Portal
+              </Button>
+            </Link>
           </div>
-          <div className="animate-slide-up">
-            <div className="bg-white rounded-xl shadow-2xl p-6 text-forex-dark">
-              <div className="mb-6">
-                <h3 className="text-xl font-bold mb-2">Start Trading in Minutes</h3>
-                <p className="text-gray-600">Quick and secure account setup process</p>
-              </div>
-              
-              <div className="space-y-4">
-                <div className="flex items-center">
-                  <div className="bg-forex-primary text-white rounded-full w-8 h-8 flex items-center justify-center mr-4">1</div>
-                  <div>
-                    <h4 className="font-medium">Register</h4>
-                    <p className="text-sm text-gray-500">Create your trading account</p>
+          <div className="animate-slide-up relative hidden lg:block">
+            <div className="relative w-full h-[500px] flex items-center justify-center">
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-purple-600/20 rounded-full blur-3xl"></div>
+              <div className="relative z-10 bg-gradient-to-br from-blue-900/90 to-purple-900/90 rounded-3xl p-8 shadow-2xl backdrop-blur-sm border border-white/10">
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between pb-4 border-b border-white/20">
+                    <div>
+                      <div className="text-sm text-white/60">EUR/USD</div>
+                      <div className="text-3xl font-bold">1.0856</div>
+                    </div>
+                    <div className="text-green-400 text-xl font-semibold">+0.24%</div>
+                  </div>
+                  
+                  <div className="h-48 bg-white/5 rounded-lg flex items-center justify-center">
+                    <div className="text-white/40">Trading Chart Visualization</div>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <Button className="bg-green-500 hover:bg-green-600 text-white font-semibold py-6">
+                      BUY
+                    </Button>
+                    <Button className="bg-red-500 hover:bg-red-600 text-white font-semibold py-6">
+                      SELL
+                    </Button>
                   </div>
                 </div>
-                
-                <div className="flex items-center">
-                  <div className="bg-forex-primary text-white rounded-full w-8 h-8 flex items-center justify-center mr-4">2</div>
-                  <div>
-                    <h4 className="font-medium">Verify</h4>
-                    <p className="text-sm text-gray-500">Complete KYC verification</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-center">
-                  <div className="bg-forex-primary text-white rounded-full w-8 h-8 flex items-center justify-center mr-4">3</div>
-                  <div>
-                    <h4 className="font-medium">Fund</h4>
-                    <p className="text-sm text-gray-500">Deposit funds to your account</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-center">
-                  <div className="bg-forex-accent text-white rounded-full w-8 h-8 flex items-center justify-center mr-4">4</div>
-                  <div>
-                    <h4 className="font-medium">Trade</h4>
-                    <p className="text-sm text-gray-500">Start trading on your preferred platform</p>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="mt-8">
-                <Link to="#" className="btn-primary w-full text-center block">
-                  Get Started Now
-                </Link>
               </div>
             </div>
           </div>

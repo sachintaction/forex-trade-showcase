@@ -6,32 +6,32 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 215 25% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 215 25% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 215 25% 15%;
 
-    --primary: 210 79% 36%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 217 100% 50%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 100% 24%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 220 30% 15%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
 
-    --accent: 163 100% 39%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 217 100% 50%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 217 100% 50%;
 
     --radius: 0.5rem;
   }
@@ -73,7 +73,7 @@
 
 @layer components {
   .hero-gradient {
-    background: linear-gradient(135deg, #0056b3 0%, #003b7a 100%);
+    background: linear-gradient(135deg, hsl(217 100% 50%) 0%, hsl(220 90% 35%) 100%);
   }
   
   .card-hover {
@@ -81,22 +81,26 @@
   }
 
   .nav-link {
-    @apply px-3 py-2 text-forex-dark hover:text-forex-primary transition-colors;
+    @apply px-4 py-2 text-foreground hover:text-primary transition-colors font-medium;
   }
 
   .nav-link-active {
-    @apply text-forex-primary font-medium;
+    @apply text-primary font-semibold;
   }
 
   .btn-primary {
-    @apply bg-forex-primary text-white hover:bg-forex-secondary transition-colors px-6 py-3 rounded-md font-medium;
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 px-6 py-3 rounded-md font-semibold;
   }
 
   .btn-secondary {
-    @apply bg-white text-forex-primary hover:bg-gray-100 transition-colors px-6 py-3 rounded-md font-medium border border-forex-primary;
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/90 transition-all duration-200 px-6 py-3 rounded-md font-semibold;
   }
 
   .btn-accent {
-    @apply bg-forex-accent text-white hover:bg-opacity-90 transition-colors px-6 py-3 rounded-md font-medium;
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 px-6 py-3 rounded-md font-semibold inline-flex items-center gap-2;
+  }
+
+  .btn-outline {
+    @apply border-2 border-current bg-transparent hover:bg-primary/10 transition-all duration-200 px-6 py-3 rounded-md font-semibold;
   }
 }
