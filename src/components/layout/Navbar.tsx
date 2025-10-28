@@ -120,10 +120,6 @@ const Navbar = () => {
 
           {/* Action Buttons */}
           <div className="hidden lg:flex items-center gap-3">
-            <Link to="/dashboard" className="flex items-center nav-link text-sm">
-              <User className="mr-1 h-4 w-4" />
-              Client Portal
-            </Link>
             <Link to="/admin" className="flex items-center nav-link text-sm">
               <Shield className="mr-1 h-4 w-4" />
               Admin Portal
@@ -170,10 +166,6 @@ const Navbar = () => {
               </div>
             ))}
             <div className="mt-4 space-y-3 px-4 pt-4 border-t border-border">
-              <Link to="/dashboard" className="flex items-center py-2 text-sm font-medium">
-                <User className="mr-2 h-4 w-4" />
-                Client Portal
-              </Link>
               <Link to="/admin" className="flex items-center py-2 text-sm font-medium">
                 <Shield className="mr-2 h-4 w-4" />
                 Admin Portal
