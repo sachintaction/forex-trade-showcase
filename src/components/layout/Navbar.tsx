@@ -20,17 +20,26 @@ const Navbar = () => {
 
   const navItems = [
     {
-      name: 'Trading',
+      name: 'Ways to trade',
       path: '#',
       dropdown: [
-        { name: 'Forex Trading', path: '#' },
-        { name: 'CFD Trading', path: '#' },
-        { name: 'Commodities', path: '#' },
-        { name: 'Indices', path: '#' },
+        { name: 'Trading accounts', path: '#' },
+        { name: 'Premium clients', path: '#' },
+        { name: 'Pricing', path: '#' },
+        { name: 'Pro', path: '#' },
+        { name: 'Active trader program', path: '#' },
+        { name: 'Refer a friend', path: '#' },
+        { name: 'Demo trading', path: '#' },
+        { name: 'Trading hours', path: '#' },
+        { name: '24-hour trading', path: '#' },
+        { name: 'Maintenance schedule', path: '#' },
+        { name: 'Risk management', path: '#' },
+        { name: 'Funding and withdrawals', path: '#' },
+        { name: 'Markets', path: '#' },
       ]
     },
     {
-      name: 'Platforms',
+      name: 'Trading platforms',
       path: '#',
       dropdown: [
         { name: 'MetaTrader 4', path: '#' },
@@ -40,23 +49,33 @@ const Navbar = () => {
       ]
     },
     {
-      name: 'Education',
+      name: 'Market analysis',
+      path: '#',
+      dropdown: [
+        { name: 'Daily Market Analysis', path: '#' },
+        { name: 'Economic Calendar', path: '#' },
+        { name: 'Trading Signals', path: '#' },
+      ]
+    },
+    {
+      name: 'Learn',
       path: '#',
       dropdown: [
         { name: 'Trading Guides', path: '#' },
         { name: 'Webinars', path: '#' },
-        { name: 'Economic Calendar', path: '#' },
-        { name: 'Market Analysis', path: '#' },
+        { name: 'Tutorials', path: '#' },
+        { name: 'Glossary', path: '#' },
       ]
     },
     {
-      name: 'About',
+      name: 'About us',
       path: '#',
       dropdown: [
         { name: 'Company', path: '#' },
         { name: 'Regulation', path: '#' },
         { name: 'Partners', path: '#' },
         { name: 'Careers', path: '#' },
+        { name: 'Contact', path: '#' },
       ]
     },
   ];
