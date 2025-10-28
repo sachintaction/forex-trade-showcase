@@ -1,82 +1,111 @@
+import { Button } from "@/components/ui/button";
+import { TrendingUp, Activity, Zap, LineChart } from 'lucide-react';
 
-import { ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+const platforms = [
+  {
+    id: 1,
+    title: "Our Trading Platform",
+    description: "Enjoy a secure, smart and streamlined trading experience on our web platform and mobile app.",
+    icon: TrendingUp,
+  },
+  {
+    id: 2,
+    title: "MetaTrader 4",
+    description: "Automate your trading with the definitive margin FX platform. Customise with indicators, EAs and pattern-recognition software.",
+    icon: Activity,
+  },
+  {
+    id: 3,
+    title: "MetaTrader 5",
+    description: "An even-more powerful version of MetaTrader? Let more markets, more order types, more features be your answer.",
+    icon: Activity,
+  },
+  {
+    id: 4,
+    title: "cTrader",
+    description: "Trade directly through show-stopping charts with hundreds of in-built indicators and strategies.",
+    icon: Zap,
+  },
+  {
+    id: 5,
+    title: "TradingView",
+    description: "Replicate an institutional liquidity environment and develop advanced custom strategies.",
+    icon: LineChart,
+  },
+];
 
 const TradingPlatforms = () => {
-  const platforms = [
-    {
-      name: 'MetaTrader 4',
-      description: 'The world\'s most popular trading platform, offering advanced charting, automated trading, and expert advisors.',
-      image: 'https://placehold.co/400x300/0056b3/FFFFFF?text=MetaTrader+4',
-      features: ['Expert Advisors', 'Advanced Charts', 'Technical Indicators', 'Mobile Trading']
-    },
-    {
-      name: 'MetaTrader 5',
-      description: 'Next-generation platform with enhanced features, improved charting capabilities, and access to more markets.',
-      image: 'https://placehold.co/400x300/003b7a/FFFFFF?text=MetaTrader+5',
-      features: ['Multi-Asset Trading', 'Economic Calendar', 'Advanced Timeframes', 'Depth of Market']
-    },
-    {
-      name: 'cTrader',
-      description: 'Modern platform designed for traders who value transparency, featuring advanced order types and level II pricing.',
-      image: 'https://placehold.co/400x300/00c389/FFFFFF?text=cTrader',
-      features: ['Level II Pricing', 'Advanced Order Types', 'One-Click Trading', 'Detachable Charts']
-    },
-    {
-      name: 'TradingView',
-      description: 'Web-based platform with powerful charting tools, social networking features, and a vast library of indicators.',
-      image: 'https://placehold.co/400x300/444444/FFFFFF?text=TradingView',
-      features: ['Social Trading', 'Custom Indicators', 'Multi-device Access', 'Pine Script']
-    }
-  ];
+  const topPlatforms = platforms.slice(0, 4);
+  const bottomPlatform = platforms[4];
 
   return (
-    <section className="py-20">
+    <section className="py-20 bg-background">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Trading Platforms</h2>
-          <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-            Choose from a range of professional trading platforms tailored to your trading style and preferences.
+        <div className="text-center mb-12">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
+            Find your perfect platform
+          </h2>
+          <p className="text-muted-foreground max-w-3xl mx-auto text-lg">
+            Trade the world's markets anywhere, anytime, with cutting-edge technology and customisable tools.
           </p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {platforms.map((platform, index) => (
-            <div key={index} className="bg-white rounded-lg overflow-hidden shadow-md card-hover">
-              <img 
-                src={platform.image} 
-                alt={platform.name} 
-                className="w-full h-48 object-cover"
-              />
-              <div className="p-6">
-                <h3 className="text-xl font-bold mb-3">{platform.name}</h3>
-                <p className="text-gray-600 mb-4">{platform.description}</p>
-                
-                <div className="mb-4">
-                  <div className="grid grid-cols-2 gap-2">
-                    {platform.features.map((feature, idx) => (
-                      <div key={idx} className="flex items-center">
-                        <div className="w-2 h-2 bg-forex-accent rounded-full mr-2"></div>
-                        <span className="text-sm">{feature}</span>
-                      </div>
-                    ))}
+        <div className="max-w-6xl mx-auto">
+          {/* Top 4 platforms in 2x2 grid */}
+          <div className="grid md:grid-cols-2 gap-6 mb-6">
+            {topPlatforms.map((platform) => {
+              const Icon = platform.icon;
+              return (
+                <div 
+                  key={platform.id}
+                  className="bg-muted/20 rounded-2xl p-10 text-center hover:bg-muted/30 transition-all duration-300"
+                >
+                  <div className="flex justify-center mb-6">
+                    <div className="w-20 h-20 bg-background rounded-2xl shadow-md flex items-center justify-center">
+                      <Icon className="w-10 h-10 text-primary" strokeWidth={2} />
+                    </div>
                   </div>
+                  <h3 className="text-2xl font-bold mb-4 text-foreground">
+                    {platform.title}
+                  </h3>
+                  <p className="text-muted-foreground mb-6 leading-relaxed">
+                    {platform.description}
+                  </p>
+                  <Button 
+                    variant="secondary" 
+                    className="bg-muted hover:bg-muted/80 text-foreground"
+                  >
+                    Learn more
+                  </Button>
                 </div>
-                
-                <Link to="#" className="text-forex-primary font-medium inline-flex items-center hover:text-forex-secondary transition-colors">
-                  Learn more
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
+              );
+            })}
+          </div>
+
+          {/* Bottom platform - TradingView centered */}
+          <div className="flex justify-center">
+            <div 
+              className="bg-muted/20 rounded-2xl p-10 text-center hover:bg-muted/30 transition-all duration-300 max-w-2xl w-full"
+            >
+              <div className="flex justify-center mb-6">
+                <div className="w-20 h-20 bg-background rounded-2xl shadow-md flex items-center justify-center">
+                  <LineChart className="w-10 h-10 text-primary" strokeWidth={2} />
+                </div>
               </div>
+              <h3 className="text-2xl font-bold mb-4 text-foreground">
+                {bottomPlatform.title}
+              </h3>
+              <p className="text-muted-foreground mb-6 leading-relaxed">
+                {bottomPlatform.description}
+              </p>
+              <Button 
+                variant="secondary" 
+                className="bg-muted hover:bg-muted/80 text-foreground"
+              >
+                Learn more
+              </Button>
             </div>
-          ))}
-        </div>
-        
-        <div className="mt-12 text-center">
-          <Link to="#" className="btn-primary inline-flex items-center">
-            Compare All Platforms
-            <ArrowRight className="ml-2 h-5 w-5" />
-          </Link>
+          </div>
         </div>
       </div>
     </section>
