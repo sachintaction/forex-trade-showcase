@@ -128,8 +128,8 @@ const Navbar = () => {
               <Shield className="mr-1 h-4 w-4" />
               Admin Portal
             </Link>
-            <Link to="#" className="bg-foreground text-background hover:bg-foreground/90 px-6 py-2.5 rounded-md font-semibold text-sm transition-all">Login</Link>
-            <Link to="#" className="bg-primary text-primary-foreground hover:bg-primary/90 px-6 py-2.5 rounded-md font-semibold text-sm transition-all">Join now</Link>
+            <Link to="/auth" className="bg-foreground text-background hover:bg-foreground/90 px-6 py-2.5 rounded-md font-semibold text-sm transition-all">Login</Link>
+            <Link to="/auth" className="bg-primary text-primary-foreground hover:bg-primary/90 px-6 py-2.5 rounded-md font-semibold text-sm transition-all">Join now</Link>
           </div>
           
           {/* Mobile menu button */}
@@ -178,8 +178,8 @@ const Navbar = () => {
                 <Shield className="mr-2 h-4 w-4" />
                 Admin Portal
               </Link>
-              <Link to="#" className="bg-foreground text-background px-6 py-3 rounded-md font-semibold text-sm block text-center">Login</Link>
-              <Link to="#" className="bg-primary text-primary-foreground px-6 py-3 rounded-md font-semibold text-sm block text-center">Join now</Link>
+              <Link to="/auth" className="bg-foreground text-background px-6 py-3 rounded-md font-semibold text-sm block text-center">Login</Link>
+              <Link to="/auth" className="bg-primary text-primary-foreground px-6 py-3 rounded-md font-semibold text-sm block text-center">Join now</Link>
             </div>
           </div>
         )}
